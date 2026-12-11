@@ -187,6 +187,9 @@ one step:
 npx skills add Blackburn-Labs/wiremark
 ```
 
+The skill is also listed on
+[SkillsMP](https://skillsmp.com/creators/blackburn-labs/wiremark).
+
 The skill's source lives in the
 [`skills/wiremark`](https://github.com/Blackburn-Labs/wiremark/tree/main/skills/wiremark)
 folder of the wiremark repository.
