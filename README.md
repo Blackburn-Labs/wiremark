@@ -2,6 +2,8 @@
 
 **Mermaid for wireframes, designed so AI agents can write them, and you can read them.**
 
+[![Typing a wireframe in the wiremark editor and watching it render](assets/wiremark-demo.gif)](https://editor.wiremark.dev)
+
 - A wireframe language built for coding agents: indent components to sketch a
   screen in a markdown code block, and it renders as a hand-drawn SVG.
 - Wireframes that live in your spec: write screens as indented text in a
@@ -12,11 +14,6 @@
   review and diff, right inside your markdown.
 - UI wireframes in your repo as plain text: no design tool and no render server,
   just indented markdown that agents can write and humans can read as a sketch.
-
-A text-based, markdown-embeddable wireframing format. Inspired by **YAML's
-simplicity** and **[MUI](https://mui.com/)'s readability**: a hierarchy of
-familiar component names, indented to show containment, rendered in a
-hand-drawn (Balsamiq-like) style.
 
 wiremark is **agent-first** — designed to be trivial for an LLM to read, write,
 and reason about — while embedding cleanly in markdown the way Mermaid does.
