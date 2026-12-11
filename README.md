@@ -38,6 +38,8 @@ Wireframe mobile
 
 ## Agent skill
 
+[![Listed on ClaudePluginHub](https://www.claudepluginhub.com/badge/blackburn-labs-wiremark)](https://www.claudepluginhub.com/plugins/blackburn-labs-wiremark?ref=badge)
+
 The [`skills/wiremark`](skills/wiremark) skill teaches an AI agent the full
 format. This repo is also a Claude Code plugin marketplace, so in Claude Code:
 

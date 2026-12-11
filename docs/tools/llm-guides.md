@@ -95,6 +95,9 @@ date:
 `/plugin marketplace add Blackburn-Labs/wiremark`, then run
 `/plugin install wiremark@wiremark`.)
 
+The plugin is also listed on
+[ClaudePluginHub](https://www.claudepluginhub.com/plugins/blackburn-labs-wiremark).
+
 To pin a copy instead, install the skill files into a single project:
 
 ```sh
