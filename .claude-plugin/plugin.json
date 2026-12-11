@@ -1,0 +1,21 @@
+{
+  "name": "wiremark",
+  "description": "Teaches Claude to read and write wiremark, the text-based wireframe DSL rendered from fenced wireframe code blocks and .wiremark files.",
+  "icon": "./.claude-plugin/icon.png",
+  "author": {
+    "name": "Blackburn Labs",
+    "url": "https://blackburnlabs.com"
+  },
+  "homepage": "https://wiremark.dev",
+  "repository": "https://github.com/Blackburn-Labs/wiremark",
+  "license": "MIT",
+  "keywords": [
+    "wireframe",
+    "wiremark",
+    "markdown",
+    "ui",
+    "mockup",
+    "agent-skill",
+    "spec-driven-development"
+  ]
+}

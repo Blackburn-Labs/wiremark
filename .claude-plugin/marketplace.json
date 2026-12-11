@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "wiremark",
+  "description": "wiremark: text-based, markdown-embeddable wireframes that AI agents can write and people can read.",
+  "owner": {
+    "name": "Blackburn Labs",
+    "url": "https://wiremark.dev"
+  },
+  "plugins": [
+    {
+      "name": "wiremark",
+      "source": "./",
+      "description": "Teaches Claude to read and write wiremark, the text-based wireframe DSL rendered from fenced wireframe code blocks and .wiremark files.",
+      "category": "design",
+      "tags": ["wireframe", "markdown", "ui", "mockup", "spec-driven-development"]
+    }
+  ]
+}

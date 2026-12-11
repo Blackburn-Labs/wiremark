@@ -1,10 +1,14 @@
 // Generates docs/reference/components.md from meta/element-specs.json,
 // refreshes the condensed component list inside the LLM agent guide
 // (site/static/wiremark-llm.md) and the agent skill reference
-// (site/static/skills/wiremark/reference.md), between their BEGIN/END
-// GENERATED markers, and packs the skill folder into
-// site/static/skills/wiremark.zip (the upload artifact for hosts without a
-// filesystem, e.g. claude.ai).
+// (skills/wiremark/reference.md), between their BEGIN/END GENERATED markers.
+// It then publishes the skill to the docs site: copies the skill folder to
+// site/static/skills/wiremark/ (served at docs.wiremark.dev/skills/wiremark/)
+// and packs it into site/static/skills/wiremark.zip (the upload artifact for
+// hosts without a filesystem, e.g. claude.ai). Both are build output and are
+// gitignored; the source of truth is skills/wiremark/ at the repo root, where
+// skill registries and the Claude Code plugin marketplace
+// (.claude-plugin/marketplace.json) find it.
 //
 // Two sources of truth, deliberately:
 //  - components.md <- meta/element-specs.json, the *intended* coverage matrix.
@@ -28,8 +32,9 @@ const ROOT = resolve(HERE, '..');
 const REL_SRC = 'meta/element-specs.json';
 const REL_OUT = 'docs/reference/components.md';
 const REL_LLM = 'site/static/wiremark-llm.md';
-const REL_SKILL_DIR = 'site/static/skills/wiremark';
+const REL_SKILL_DIR = 'skills/wiremark';
 const REL_SKILL_REF = `${REL_SKILL_DIR}/reference.md`;
+const REL_SITE_SKILL_DIR = 'site/static/skills/wiremark';
 const REL_SKILL_ZIP = 'site/static/skills/wiremark.zip';
 const REGEN_CMD = 'npm run docs:reference';
 
@@ -38,6 +43,7 @@ const OUT = resolve(ROOT, REL_OUT);
 const LLM = resolve(ROOT, REL_LLM);
 const SKILL_DIR = resolve(ROOT, REL_SKILL_DIR);
 const SKILL_REF = resolve(ROOT, REL_SKILL_REF);
+const SITE_SKILL_DIR = resolve(ROOT, REL_SITE_SKILL_DIR);
 const SKILL_ZIP = resolve(ROOT, REL_SKILL_ZIP);
 
 // Columns of the per-element property table, in render order. Each maps an
@@ -275,9 +281,10 @@ async function updateAgentGuides() {
   spliceGenerated(SKILL_REF, REL_SKILL_REF, body);
 }
 
-// --- Skill upload artifact (site/static/skills/wiremark.zip) ---
+// --- Skill on the docs site (site/static/skills/) ---
 //
-// Hosts without a filesystem (claude.ai chat) install skills by uploading a
+// The docs site serves each skill file individually (for curl installs) and
+// as a ZIP. Hosts without a filesystem (claude.ai chat) install skills by uploading a
 // ZIP of the skill folder, so the docs site serves one built from the exact
 // files it serves individually. Store-only (no compression) with a fixed
 // timestamp: the two markdown members are small, and identical inputs must
@@ -343,16 +350,19 @@ function zipStore(entries) {
   return Buffer.concat([...locals, cd, end]);
 }
 
-/** Zip the skill folder (every file in it) for hosts that install by upload. */
-function writeSkillZip() {
-  const entries = readdirSync(SKILL_DIR, { withFileTypes: true })
+/** Copy the skill folder to the docs site and zip it for upload-only hosts. */
+function publishSkill() {
+  const names = readdirSync(SKILL_DIR, { withFileTypes: true })
     .filter((d) => d.isFile())
     .map((d) => d.name)
-    .sort()
-    .map((name) => ({
-      name: `wiremark/${name}`,
-      data: readFileSync(resolve(SKILL_DIR, name)),
-    }));
+    .sort();
+  mkdirSync(SITE_SKILL_DIR, { recursive: true });
+  const entries = names.map((name) => {
+    const data = readFileSync(resolve(SKILL_DIR, name));
+    writeFileSync(resolve(SITE_SKILL_DIR, name), data);
+    return { name: `wiremark/${name}`, data };
+  });
+  console.log(`Copied ${REL_SKILL_DIR}/ to ${REL_SITE_SKILL_DIR}/`);
   writeFileSync(SKILL_ZIP, zipStore(entries));
   console.log(`Wrote ${REL_SKILL_ZIP} from ${REL_SKILL_DIR}/`);
 }
@@ -386,4 +396,4 @@ function main() {
 
 main();
 await updateAgentGuides();
-writeSkillZip();
+publishSkill();

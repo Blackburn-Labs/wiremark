@@ -21,9 +21,10 @@
   # Skip the deploy unless something the docs site actually consumes changed:
   # the site app itself, the docs content, the element-spec matrix, core's src
   # (the agent-guide component lists are generated from the live registry),
-  # the generator script, or this config. Exit 0 = skip build.
+  # the agent skill (copied into the site at build), the generator script, or
+  # this config. Exit 0 = skip build.
   # Note: with base = "site", this command runs FROM site/, hence the ../ paths.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ../site ../docs ../meta ../packages/core/src ../scripts/generate-reference.mjs ../netlify.toml"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ../site ../docs ../meta ../packages/core/src ../skills ../scripts/generate-reference.mjs ../netlify.toml"
 
 [build.environment]
   NODE_VERSION = "20"

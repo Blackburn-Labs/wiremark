@@ -39,6 +39,24 @@ Wireframe mobile
 ```
 ````
 
+## Agent skill
+
+The [`skills/wiremark`](skills/wiremark) skill teaches an AI agent the full
+format. This repo is also a Claude Code plugin marketplace, so in Claude Code:
+
+```
+/plugin install wiremark --marketplace Blackburn-Labs/wiremark
+```
+
+For Codex, Cursor and other agents that use the Agent Skills format:
+
+```sh
+npx skills add Blackburn-Labs/wiremark
+```
+
+Other install options (claude.ai upload, manual copy, instruction files) are in
+[Giving wiremark to AI agents](https://docs.wiremark.dev/tools/llm-guides).
+
 ## Key ideas
 
 - **Borrowed semantics.** Component names are inspired by Material UI (`Stack`,
