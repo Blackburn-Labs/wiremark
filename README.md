@@ -4,19 +4,15 @@
 
 [![Typing a wireframe in the wiremark editor and watching it render](assets/wiremark-demo.gif)](https://editor.wiremark.dev)
 
-- A wireframe language built for coding agents: indent components to sketch a
-  screen in a markdown code block, and it renders as a hand-drawn SVG.
-- Wireframes that live in your spec: write screens as indented text in a
-  ` ```wireframe ` block and get a hand-drawn sketch, plus the navigation flow
-  between screens.
-- Describe a screen in a few indented lines of plain text, and wiremark turns it
-  into a hand-drawn wireframe. It's easy for you or your AI agent to write,
-  review and diff, right inside your markdown.
-- UI wireframes in your repo as plain text: no design tool and no render server,
-  just indented markdown that agents can write and humans can read as a sketch.
-
-wiremark is **agent-first** — designed to be trivial for an LLM to read, write,
-and reason about — while embedding cleanly in markdown the way Mermaid does.
+- Describe a screen in a few indented lines inside a ` ```wireframe ` markdown
+  block, and wiremark renders it as a hand-drawn SVG, along with the navigation
+  flow between screens.
+- Wireframes are plain text, so they live in your Git repo next to your code and
+  specs. You can version them, diff them and review them in pull requests, with
+  no design tool and no binary files.
+- wiremark is **agent-first**: it's designed to be trivial for an LLM to read,
+  write and reason about, while embedding cleanly in markdown the way Mermaid
+  does.
 
 **Site:** [wiremark.dev](https://wiremark.dev/) ·
 **Docs:** [docs.wiremark.dev](https://docs.wiremark.dev/)
