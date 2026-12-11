@@ -85,3 +85,9 @@ Docusaurus app in `site/` and published at
   site actually consumes changed (`site/`, `docs/`, `meta/`, the generator
   script, or the Netlify config). Commits touching only `packages/*` never
   redeploy the docs.
+
+## License
+
+[MIT](LICENSE) © Blackburn Labs. The built-in icon artwork is from Google's
+Material Icons, licensed under Apache 2.0 — see
+[`packages/core/src/icons/LICENSE`](packages/core/src/icons/LICENSE).
