@@ -83,7 +83,19 @@ same files. Claude Code is the primary case, covered first; the others follow.
 
 ### Claude Code
 
-Install the skill into a single project:
+The simplest route is the plugin. The wiremark repository is also a Claude
+Code plugin marketplace, so one command installs the skill and keeps it up to
+date:
+
+```
+/plugin install wiremark --marketplace Blackburn-Labs/wiremark
+```
+
+(On Claude Code versions before 2.1.275, add the marketplace first with
+`/plugin marketplace add Blackburn-Labs/wiremark`, then run
+`/plugin install wiremark@wiremark`.)
+
+To pin a copy instead, install the skill files into a single project:
 
 ```sh
 mkdir -p .claude/skills/wiremark
@@ -164,3 +176,14 @@ discovery order and user-level installs.
 Any agent that supports the Agent Skills folder convention (a directory with a
 `SKILL.md` whose frontmatter has `name` and `description`) can use these same
 two files — install them wherever that host discovers skills, per its docs.
+
+The [skills CLI](https://skills.sh) installs it into most of those agents in
+one step:
+
+```sh
+npx skills add Blackburn-Labs/wiremark
+```
+
+The skill's source lives in the
+[`skills/wiremark`](https://github.com/Blackburn-Labs/wiremark/tree/main/skills/wiremark)
+folder of the wiremark repository.

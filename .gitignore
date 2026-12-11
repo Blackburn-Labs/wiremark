@@ -5,7 +5,9 @@ node_modules/
 dist/
 build/
 *.tgz
-site/static/skills/wiremark.zip
+# skill copies published to the docs site by scripts/generate-reference.mjs
+# (source of truth: skills/wiremark/)
+site/static/skills/
 
 # docs site (Docusaurus)
 .docusaurus/
