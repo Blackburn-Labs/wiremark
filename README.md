@@ -43,10 +43,11 @@ format. This repo is also a Claude Code plugin marketplace, so in Claude Code:
 /plugin install wiremark --marketplace Blackburn-Labs/wiremark
 ```
 
-For Codex, Cursor and other agents that use the Agent Skills format:
+For Codex, Cursor and other agents that use the Agent Skills format, install
+the skill with the [skills CLI](https://skills.sh):
 
 ```sh
-npx skills add Blackburn-Labs/wiremark
+npx skills add Blackburn-Labs/wiremark --skill wiremark
 ```
 
 Other install options (claude.ai upload, manual copy, instruction files) are in
