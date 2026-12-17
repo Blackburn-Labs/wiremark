@@ -14,6 +14,8 @@ Wireframe #login mobile
     Button "Sign in" contained to=#dashboard
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE12OQQrCMBBF9z3FkN5A3HYjKAguhAqup0lMhiYzJZmivb2lLhS37z94_07FPwpmD22SQAxZBkq-AegV7QhW0pwZAk7dboUAt2WSUHCKC8Q9mJ4CA7H5bP6lJ_LJgTlmpGSgKhY9W-FuA__WFWt9SnG_4kXsuHmHWVX4m1i_sCKxd6DStQ5rHASLa96LJKbjxAAAAA)
+
 That block describes a phone-sized sign-in screen: a heading, two fields, and a
 contained button that navigates to a `#dashboard` frame. No coordinates, no
 styling, no boilerplate — just the structure.

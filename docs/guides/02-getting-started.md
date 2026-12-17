@@ -21,11 +21,16 @@ Wireframe #home mobile
 ```
 ````
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQzsgHkrn5SZk5qVwKCiGVBfnpRYkFGZUKGSYKSh6pOTn5SlwAJTksTi8AAAA)
+
 The host adapter (Obsidian, markdown-it, the editor, ...) spots that block and
 hands its contents to the wiremark core, which draws it. No host handy? The
 [command-line renderer](../tools/cli.md) turns a file of wireframe source
 straight into an SVG. From here on we show just the wireframe source — the
 part *inside* the fence — and assume the fence around it.
+
+To edit in your browser or send someone an editable example, use the
+[online editor and share links](../tools/sharing.md).
 
 > **One frame per block.** In v0.1 each block holds exactly one `Wireframe`.
 > That keeps every block independently renderable. To draw several screens, use
@@ -40,6 +45,8 @@ Wireframe #home mobile
   Typography h4 "Hello"
   Typography "Welcome back"
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQzsgHkrn5SZk5qVwKCiGVBfnpRYkFGZUKGSYKSh6pOTn5SqjiSuGpOckgTUmJydlKXADCi2mOSwAAAA)
 
 - `Wireframe` is the frame root. Everything indented under it is on the screen.
 - `#home` names this frame so other frames can link to it. The name is optional
@@ -87,6 +94,8 @@ Wireframe #card-demo
     Typography
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTk4sStFNSc3N51JQcAaygZSCQkhlQX56UWJBRqVChrGCUkhmSU6qEljGMzcdTQUXACrfSEdNAAAA)
+
 - `Img` with no properties draws a placeholder image box.
 - The final bare `Typography` draws a line of placeholder **filler** text — handy
   when the exact words do not matter yet. (See [Text & filler](05-text-and-filler.md).)
@@ -120,6 +129,8 @@ Wireframe #dashboard landscape
   Typography h4 "Welcome"
 ```
 ````
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE12PywrCMBBF9_2KIf6BiLsuKigILoQKXU-TmAYnMyFJUf9eq-JrN9x74M7pfLLHhMHCjMR5hiC9J1sBtAX1CbTQGBgcxnp-DwEO1yguYRyuMCxAtd4xeFbPzl7KxlsyoNYBPSnIBVPZauH6EfxTe8z5LMl8gzvRpwe3GksR_kzcf-GCnq2BIvXMYB56wWSqqvtIvFMgZJM1xsmliXGF6bkuQv3r_rVZgmp0sJPKn2RnScvU3ABt7y2jLgEAAA) (loads both frames)
 
 The `Button` on the login screen carries `to=#dashboard`, so it links to the
 dashboard frame. **Any** element can carry `to=` — a button, a list item, even a

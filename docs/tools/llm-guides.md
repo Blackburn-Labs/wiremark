@@ -28,6 +28,14 @@ wiremark…"), and the full guide's component list is generated straight from
 the renderer's own component registry on every docs build — so it describes
 exactly what renders, and cannot drift as components are added.
 
+## Editing generated wireframes online
+
+The skill and both instruction guides explain how to generate an **Edit online**
+link for a wireframe. An agent can compress the source locally and return a link
+that opens an editable copy in [Wiremark Editor](https://editor.wiremark.dev/).
+See [Sharing and editing online](sharing.md) for the URL format, a standalone
+Node example, size limits, and privacy details.
+
 ## Using them
 
 **Reference by URL.** If your agent can fetch the web, one line in your

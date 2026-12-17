@@ -20,6 +20,8 @@ Wireframe mobile
 ```
 ````
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE2WNwQrCMBAF7_2KR_wD8dqLoGehgudtsyaLyW5IU7R_b6EHD15nYOYhlZ-VMiPbKIk7YGg0vTBZWrIiUOmPGwTua7FQqcQV8QQ3SFCIut3xp12Fk4e7ZJL0R280z2-rfhfnpTXTX2ObaSNR9mjWHzzNcTSqvvsCXdEgBJ4AAAA)
+
 These docs describe **wiremark the language** — the syntax you write inside that
 block. They are deliberately *adapter-agnostic*: nothing here depends on a
 particular host (Obsidian, markdown-it, remark, the editor, ...). Each adapter
@@ -44,6 +46,8 @@ Read in order if you are new; jump around once you know the basics.
 
 - [Rendering to SVG with the CLI](tools/cli.md) — turn a `.wiremark` file into
   a standalone SVG with `npx @wiremark/cli`, no host required.
+- [Sharing and editing online](tools/sharing.md) — share an editable snapshot,
+  or generate an editor link from source for docs, social posts, and AI agents.
 - [Giving wiremark to AI agents](tools/llm-guides.md) — ready-made instruction
   files (full and compact) to reference from an agent's `CLAUDE.md`/`AGENTS.md`,
   plus a downloadable Claude skill.

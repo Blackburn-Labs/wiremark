@@ -32,6 +32,12 @@ Wireframe mobile
 ```
 ````
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE2WNwQrCMBAF7_2KR_wD8dqLoGehgudtsyaLyW5IU7R_b6EHD15nYOYhlZ-VMiPbKIk7YGg0vTBZWrIiUOmPGwTua7FQqcQV8QQ3SFCIut3xp12Fk4e7ZJL0R280z2-rfhfnpTXTX2ObaSNR9mjWHzzNcTSqvvsCXdEgBJ4AAAA)
+
+Edit and preview source in [Wiremark Editor](https://editor.wiremark.dev/), or
+use [share links](https://docs.wiremark.dev/tools/sharing) to send an editable
+example or let an AI agent open its generated wireframe online.
+
 ## Agent skill
 
 [![Listed on ClaudePluginHub](https://www.claudepluginhub.com/badge/blackburn-labs-wiremark)](https://www.claudepluginhub.com/plugins/blackburn-labs-wiremark?ref=badge)

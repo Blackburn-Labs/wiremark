@@ -25,6 +25,8 @@ Wireframe #login mobile
     Typography ~2
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE12QzWrDQAyE73kKsXmChl5NoT-BQg6lDuSs3VVt4d2VkZUmvvTZGzaGmh5n5kOM5sRKX4qZYJuk4wJZPCfaALSGYYAg6ZwLdDg2u5sJcJxH6RTHfob-EVzLXQEu7p7R1fZMKYJ7y8jJwWSo9h6kNNX4T33gNF1E4xo8SBgqdy-gcqkK4EWKqSQIPYXBy3WxV4W8xPkB3Cdlyp4UMrkFakcMpIs4cBnA7UU7sScHJs1WaSKr8fPZTMrfY7cFiiEXihWMOPVeUGOFX_mb43J31eNnt_kFGYV7pVgBAAA)
+
 Techniques: a `Stack column` for the form; a nested `Stack row` with a `Spacer` to
 push the link to the right; `to=#…` links that seed the navigation graph; a
 bare `Typography ~2` for two lines of placeholder fine print.
@@ -61,6 +63,8 @@ Wireframe #dashboard landscape
           Typography
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE62Qu2rDQBBF-3zFZY0bV3qYdCpsF4kglWVIPZY2krCkWWYXYv2919EiYlDhQLp7mMNlZj5b0V9CvcaqItucmaRCR0NlSzL6BdgZsyfxATgxd-eQPY2GayHTjGheoXZlr5UfFY7KC4S_EUfRGpsfe89XJNvIXAMDH611IU6QO91DvbNvgeNs1fi0IBy1YXF2cmSCBa3QzrVDHTwbaN5lM-_xJm2FkjubpajJZMlcdvCfmOHx3BTqPkWsfgl5Xy_qfylM_rswfarwBtf8p6MFAgAA)
+
 Techniques: sizing apportions the screen (`240px` rail, `*` content); each
 `ListItem` links to a frame; each `Card` flattens its children into an implicit
 body (no need for explicit `CardContent`).
@@ -95,6 +99,8 @@ Wireframe #reports landscape background=#shell
 ```
 ````
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE2WPsY7CMBBE-3zFKHRUpwhd5wKuuEOiOpCoN8mSWOdkrbVB8PcYYono6N54Zqydo1U-KQ2MRejZOTga29CQZ1xssLVjcyIXuADW3m9IEwAHEVdnTurmpVPy_Q39J8p1M3CZrI1cUa0-_BXLZ3BnQ8yNB24jDyh_JIURxSz6RG_2L3vRGKaETuIttOcY7djlVMiqKI6vbbk6W1dT89epnMfWTMvTt_uYHtGIOw8jOvKmKv7vW71uenrfattHI5hq1gC-SNs53gGP6VRKaAEAAA) (loads both frames)
+
 `#shell` is `visible=false`, so it never draws on its own — but `#reports` pulls
 it in as a background and renders its own content on top. See
 [Frames, anchors & flow](06-frames-and-flow.md) for the full rules.
@@ -115,6 +121,8 @@ Wireframe #product
       Button "Buy" contained
       Button "Details" variant=outlined to=#detail
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE2WNsQrCQBBE-3zFcPkCBQWFFCY26SwE6yN3JgfJbtjsCWn8di9RLLRaZt7w9hbE38UOHvko7GKjGVBZcekA9dBCrAYuNvvjYa0WVjGpJ10zcJ1HbsWO3YxuB3N5a0BJav4nz-1Xc2qSmabPpoyqTDBlnA2a9MEG8u4Hnn2q-8ngYSVY0oKj9ssOykXuVpq9AL4eyhfUAAAA)
 
 Techniques: `Img ratio=16:9` sets the media aspect ratio; `~2` fills the body
 with two sentences; the actions row mixes a contained and an outlined button, the
@@ -139,6 +147,8 @@ Wireframe #new-account mobile
     Button "Create account" contained to=#welcome
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE3VQTUvDQBC991cM27OC4jUgLRYKHgQFz5PNNFk6uxMnsyb59y5JEbV4mg_em_fmvQelk2Ik2CYab9B7yckgSh2YNgCvhv4MXjjHBC321X1ZArzNvbSKfTdD9wBur4RGcGG7FUKTHQJxA-6QmSEVEQdKH7lINn8hTxEDOxgM1Y5eUrUsvuHwiZypcrPkR5ow9ky3XuKV0gsOwyja_Lz0LOWD_3R3QRzEzBY4JIJTYCatai6cYcGuAaiMywSwl2QqDL4jf65lWpvL4V_B1NLMd-COgK0SgQlYVwppHFbfu2wm6Sq9knYyLG6awqm2I3H5lDZfHJJKQKoBAAA)
+
 ## A settings list
 
 `List` of `ListItem`s makes a navigable menu; each item can link to its own
@@ -156,6 +166,8 @@ Wireframe #settings mobile
       ListItem "Privacy" to=#privacy
       ListItem "About" to=#about
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE22NQQrCMBBF9z3FkN7BnYu6E0SECq4nIW0Hm0xIpkJvb5tUEeruv-Hx5kHRdhGdhTpZEfJ9AseaRlsBtILmCYbHyfkFAZoQThjzBLgzj_pLC8-B-4hhmGE4gGq3nMrChZJs5jrPYh2oW-Ru-aRA-FiHAjvpykIdGRRin4rqf09_qvRCM3-qGXZSo3mSouA6qzddyMevCQEAAA)
 
 ## Where to go next
 
