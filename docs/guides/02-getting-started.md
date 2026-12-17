@@ -132,7 +132,7 @@ Wireframe #dashboard landscape
 ```
 ````
 
-[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE12PywrCMBBF9_2KIf6BiLsuKigILoQKXU-TmAYnMyFJUf9eq-JrN9x74M7pfLLHhMHCjMR5hiC9J1sBtAX1CbTQGBgcxnp-DwEO1yguYRyuMCxAtd4xeFbPzl7KxlsyoNYBPSnIBVPZauH6EfxTe8z5LMl8gzvRpwe3GksR_kzcf-GCnq2BIvXMYB56wWSqqvtIvFMgZJM1xsmliXGF6bkuQv3r_rVZgmp0sJPKn2RnScvU3ABt7y2jLgEAAA) (loads both frames)
+(loads both frames) [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE12PywrCMBBF9_2KIf6BiLsuKigILoQKXU-TmAYnMyFJUf9eq-JrN9x74M7pfLLHhMHCjMR5hiC9J1sBtAX1CbTQGBgcxnp-DwEO1yguYRyuMCxAtd4xeFbPzl7KxlsyoNYBPSnIBVPZauH6EfxTe8z5LMl8gzvRpwe3GksR_kzcf-GCnq2BIvXMYB56wWSqqvtIvFMgZJM1xsmliXGF6bkuQv3r_rVZgmp0sJPKn2RnScvU3ABt7y2jLgEAAA)
 
 The `Button` on the login screen carries `to=#dashboard`, so it links to the
 dashboard frame. **Any** element can carry `to=` — a button, a list item, even a

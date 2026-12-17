@@ -123,7 +123,7 @@ Wireframe #dashboard landscape
         Card
 ```
 
-[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE32QOwvCQBCE-_yKIWJjFR_YpVALFayMYL0mZxJMssfegebfe5gzPhC7GfZjmZljKeosVCsMMjLFiUkyVNRkJiWtAmCh9ZLECeDAXJ28dq7VnAvpokUxR7hIaxW6U2IpvUD4inEUDTF60Eu-YTKL9M17YFca62VntlbVCDfsvsByPCic-gHslWaxpmOkMz-wRFlbNrnnjHd9llGfYy1lhpQrE0-Rk44n_bOVW-KPCY6v5XzW90VmvssH98r7hT5bfdBvqb_wvl1wB6Hi-ya_AQAA) (includes link targets)
+(includes link targets) [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE32QOwvCQBCE-_yKIWJjFR_YpVALFayMYL0mZxJMssfegebfe5gzPhC7GfZjmZljKeosVCsMMjLFiUkyVNRkJiWtAmCh9ZLECeDAXJ28dq7VnAvpokUxR7hIaxW6U2IpvUD4inEUDTF60Eu-YTKL9M17YFca62VntlbVCDfsvsByPCic-gHslWaxpmOkMz-wRFlbNrnnjHd9llGfYy1lhpQrE0-Rk44n_bOVW-KPCY6v5XzW90VmvssH98r7hT5bfdBvqb_wvl1wB6Hi-ya_AQAA)
 
 Reading the sizing:
 

@@ -17,7 +17,7 @@ Wireframe #login mobile
 Wireframe #dashboard landscape
 ```
 
-[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQzslPz8xTyM1PysxJ5eIKR0ikJBZnJOUnFqUo5CTmpRQnJxakcgEA9G9HPDgAAAA) (loads both frames)
+(loads both frames) [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQzslPz8xTyM1PysxJ5eIKR0ikJBZnJOUnFqUo5CTmpRQnJxakcgEA9G9HPDgAAAA)
 
 The name is optional, but you need one on any frame you want to link to.
 
@@ -74,7 +74,7 @@ Wireframe #dashboard landscape background=#shell
     Card
 ```
 
-[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE22OzUpDMRBG9_cpPtqdKC0qbuQuWhe-gND13GTSBOdmwiSW3rc30KJFnNUZ5ud8h2QcjGbGukYWgVD21VFhnFJNk_AYSCoPwK6UPVkH4ENVpiv3bil6NCpxQXzBaudmXvXRXs94fN6WM-5wU5sNhENDphOMktyjkDVoQIuMGsnYw0XTmYfh8BvPU42TkvmbiBO5z6PpV_bjJX7Xvlvq9yp1fPqj1SzLReKMOT_Uwi6F5Pp2bpzb61Xb-5krQmf8vAXeuvsf-AbycET9QgEAAA) (loads both frames)
+(loads both frames) [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE22OzUpDMRBG9_cpPtqdKC0qbuQuWhe-gND13GTSBOdmwiSW3rc30KJFnNUZ5ud8h2QcjGbGukYWgVD21VFhnFJNk_AYSCoPwK6UPVkH4ENVpiv3bil6NCpxQXzBaudmXvXRXs94fN6WM-5wU5sNhENDphOMktyjkDVoQIuMGsnYw0XTmYfh8BvPU42TkvmbiBO5z6PpV_bjJX7Xvlvq9yp1fPqj1SzLReKMOT_Uwi6F5Pp2bpzb61Xb-5krQmf8vAXeuvsf-AbycET9QgEAAA)
 
 `#dashboard` renders its grid *on top of* the `#shell` frame. Edit the shell once
 and every screen that backgrounds it updates.
@@ -144,7 +144,7 @@ Wireframe #home background=#shell anchor=#content
     Card to=#details
 ```
 
-[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE1VQQU7DQAy85xWjVlwQUlNA3HJoi8QDQOrZ2TjZVTfryLuE5vdsolQUnzy2x-Px2Sm3Sj1jGy17D0-hiYYGxuiiqz1XLfnIBXAYhiNpToAvEV-veUbTIJ3SYCfYN2wOpudNbn0mMheo_GBflg94XKaPcsXzazlcV5zXBmNFs7xrGLfY7UBQ7pwEuLC0kmUEGqHkfHFPNBISh3RH5ZF1StaFDuo6myDtQp-pT_gODeuCZwvF-e8DVvq5aC6dSp6q1pfQIlTdhIr_jvfYvFO0tZA2s-0PdQ2M-Fi9LGeech1Jqm3DKevH4hfUorj3cwEAAA) (loads both frames)
+(loads both frames) [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE1VQQU7DQAy85xWjVlwQUlNA3HJoi8QDQOrZ2TjZVTfryLuE5vdsolQUnzy2x-Px2Sm3Sj1jGy17D0-hiYYGxuiiqz1XLfnIBXAYhiNpToAvEV-veUbTIJ3SYCfYN2wOpudNbn0mMheo_GBflg94XKaPcsXzazlcV5zXBmNFs7xrGLfY7UBQ7pwEuLC0kmUEGqHkfHFPNBISh3RH5ZF1StaFDuo6myDtQp-pT_gODeuCZwvF-e8DVvq5aC6dSp6q1pfQIlTdhIr_jvfYvFO0tZA2s-0PdQ2M-Fi9LGeech1Jqm3DKevH4hfUorj3cwEAAA)
 
 How it behaves:
 

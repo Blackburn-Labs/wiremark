@@ -99,7 +99,7 @@ Wireframe #reports landscape background=#shell
 ```
 ````
 
-[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE2WPsY7CMBBE-3zFKHRUpwhd5wKuuEOiOpCoN8mSWOdkrbVB8PcYYono6N54Zqydo1U-KQ2MRejZOTga29CQZ1xssLVjcyIXuADW3m9IEwAHEVdnTurmpVPy_Q39J8p1M3CZrI1cUa0-_BXLZ3BnQ8yNB24jDyh_JIURxSz6RG_2L3vRGKaETuIttOcY7djlVMiqKI6vbbk6W1dT89epnMfWTMvTt_uYHtGIOw8jOvKmKv7vW71uenrfattHI5hq1gC-SNs53gGP6VRKaAEAAA) (loads both frames)
+(loads both frames) [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE2WPsY7CMBBE-3zFKHRUpwhd5wKuuEOiOpCoN8mSWOdkrbVB8PcYYono6N54Zqydo1U-KQ2MRejZOTga29CQZ1xssLVjcyIXuADW3m9IEwAHEVdnTurmpVPy_Q39J8p1M3CZrI1cUa0-_BXLZ3BnQ8yNB24jDyh_JIURxSz6RG_2L3vRGKaETuIttOcY7djlVMiqKI6vbbk6W1dT89epnMfWTMvTt_uYHtGIOw8jOvKmKv7vW71uenrfattHI5hq1gC-SNs53gGP6VRKaAEAAA)
 
 `#shell` is `visible=false`, so it never draws on its own — but `#reports` pulls
 it in as a background and renders its own content on top. See
