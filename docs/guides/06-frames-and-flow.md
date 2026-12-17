@@ -17,6 +17,8 @@ Wireframe #login mobile
 Wireframe #dashboard landscape
 ```
 
+(loads both frames) [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQzslPz8xTyM1PysxJ5eIKR0ikJBZnJOUnFqUo5CTmpRQnJxakcgEA9G9HPDgAAAA)
+
 The name is optional, but you need one on any frame you want to link to.
 
 ## Linking: `to=#id`
@@ -30,6 +32,8 @@ ListItem "Settings" to=#settings
 Box * * to=#detail            // an entire region is clickable
 Card to=#product              // the whole card navigates
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE22PsU4DMRBE-_uKkdPRpKGlCTRIFEggpd74FnvF3fpkbyD5-zgmwF3Arux9M7OzlcxvmUbGig80TgN3wGZvlhTuRYJC1MEnNRLlHpbuVj2VuEuU-4o-SbFH47HCbCYaimtMubzObumAm3qblKvPgNlZr0EKVquLIHOQGiwFfhD_Tru2zn2Nauopp37vDbgysMj4jGlg-DOq9CGBjEvXbX_rzbd-PU4pZJriEfEW7uF75BaKWYcrwU_XZUIr9499-1-ylyp_4eevgetO05_165oBAAA)
 
 The `to=` value is always a frame anchor.
 
@@ -69,6 +73,8 @@ Wireframe #dashboard landscape background=#shell
     Card
     Card
 ```
+
+(loads both frames) [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE22OzUpDMRBG9_cpPtqdKC0qbuQuWhe-gND13GTSBOdmwiSW3rc30KJFnNUZ5ud8h2QcjGbGukYWgVD21VFhnFJNk_AYSCoPwK6UPVkH4ENVpiv3bil6NCpxQXzBaudmXvXRXs94fN6WM-5wU5sNhENDphOMktyjkDVoQIuMGsnYw0XTmYfh8BvPU42TkvmbiBO5z6PpV_bjJX7Xvlvq9yp1fPqj1SzLReKMOT_Uwi6F5Pp2bpzb61Xb-5krQmf8vAXeuvsf-AbycET9QgEAAA)
 
 `#dashboard` renders its grid *on top of* the `#shell` frame. Edit the shell once
 and every screen that backgrounds it updates.
@@ -124,6 +130,8 @@ Wireframe #base portrait visible=false
   Anchor #console * 200px  // a fixed 200px-tall strip at the bottom
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE02PsQqDQBBEe79iiF1ADCkDFiG_EEi9p6seOW-PvVX07wNGSKac4r2Zl1fulSZG6SgzkqgpecPis3eBm55C5gK4x3YURTmRj_hPXaMPvHK-gRfWzUYfB5CThWEjo5WYJfwjjgZnXC-XtO4IQu9X7r5NZRQCsqlPINspTsxkKorXb--BqTqeBI7a96Ayx675HqFd1pQ__XNLMiilccPpcUyQ2dJsp-IDmVqnBQcBAAA)
+
 ### Composing into a region: `anchor=#id`
 
 A foreground frame picks a region with `anchor=#id` (alias `at=`), given
@@ -135,6 +143,8 @@ Wireframe #home background=#shell anchor=#content
   Grid cols=3
     Card to=#details
 ```
+
+(loads both frames) [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE1VQQU7DQAy85xWjVlwQUlNA3HJoi8QDQOrZ2TjZVTfryLuE5vdsolQUnzy2x-Px2Sm3Sj1jGy17D0-hiYYGxuiiqz1XLfnIBXAYhiNpToAvEV-veUbTIJ3SYCfYN2wOpudNbn0mMheo_GBflg94XKaPcsXzazlcV5zXBmNFs7xrGLfY7UBQ7pwEuLC0kmUEGqHkfHFPNBISh3RH5ZF1StaFDuo6myDtQp-pT_gODeuCZwvF-e8DVvq5aC6dSp6q1pfQIlTdhIr_jvfYvFO0tZA2s-0PdQ2M-Fi9LGeech1Jqm3DKevH4hfUorj3cwEAAA)
 
 How it behaves:
 
@@ -180,6 +190,8 @@ Wireframe #shell visible=false
       Typography h6 "Acme"
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE0WNMQ6DMBAEe79iBX-gc0HegER9Nge2co5PZ4Hg90EiUrqZZmbOxqtRYfQtsQiO3HIQ9itJYweMqi-yG4CpVgk_vu3SuhlpupAGdGMs3Dk3_3t8UlFhBIrvzer-WfzzcF96f3DRdQAAAA)
+
 - `visible` defaults to `true`.
 - `visible=false` omits the frame from standalone drawing **but does not** stop
   it being used as a `background=` target. "Hidden" means "not drawn on its own",
@@ -203,6 +215,8 @@ Wireframe #details landscape
   Link "Back" to=#home
   Typography h1 "Item details"
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQzsgHkjmJeSnFyYkFqVwKCu5FmSkKyfk5xbbGQJ6CgnNiUYpCSb6tckpqSWJmTjF2Qa5whJFQMRRTfTLzshWUnBKTs5XA-kDWAoVDKgvy04sSCzIqFTIMFZQ8S1JzFaDalbgAhOA4O6YAAAA)
 
 - **Direction.** The flow runs top-down by default. Add a top-level `Flow LR`
   directive — on its own line, like an `Icons` block, not inside a frame — to lay

@@ -70,6 +70,15 @@ To validate: save the source as `x.wiremark` and run
 `npx @wiremark/cli x.wiremark -o x.svg` (Node 18+) -- hard errors exit
 non-zero with a line number; warnings print to stderr.
 
+To let a user edit online, generate an **Edit online** link:
+`https://editor.wiremark.dev/#wm=v1.<payload>`. Payload = gzip of the raw UTF-8
+source (no Markdown fence), encoded as unpadded Base64URL. In Node 18+,
+`gzipSync(sourceBytes).toString('base64url')` produces it. Execute the encoding;
+do not invent a payload. Preserve Unicode, indentation, and newlines. Limits:
+100,000 source bytes and 8,000 characters for the full URL; provide a `.wiremark`
+file if exceeded. Links contain the whole source and open a snapshot. A runnable
+recipe is at <https://docs.wiremark.dev/tools/sharing#generate-a-link-from-source>.
+
 References: component list <https://docs.wiremark.dev/reference/components>;
 icon gallery <https://docs.wiremark.dev/reference/icons>; fuller agent guide
 (includes an inline component list)

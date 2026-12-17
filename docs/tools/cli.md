@@ -21,6 +21,8 @@ Wireframe #login mobile
     Button "Sign in" contained to=#dashboard
 ```
 
+(includes link targets) [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE2WPwQrCMBBE7_mKJf0D8dqLqCB4EBR63iYxXZpkS7JF-_eWilT0-ubBzDSU3T1jdFAF9pQgckvBKYCroOnBcBhjAo9DvZkhwG0a2Gccugm6Legr-QSU9DtzTzmSCxb0ISIFDUUwy8lwqhfwa12wlAdn-y2e2fSLtxtFOK0V85YkSMlZEK4ri6VrGbNVqllPrPRv6v4TafUC-jqO5_YAAAA)
+
 Save that as `login.wiremark`. Each input file renders to one SVG — a file
 holding several frames renders them together as a single flow-chart SVG.
 

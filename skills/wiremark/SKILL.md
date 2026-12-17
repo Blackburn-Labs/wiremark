@@ -82,5 +82,38 @@ errors exit non-zero with a line number; warnings print to stderr while the
 SVG is still written. Dead `to=` links and children under leaf components are
 silent -- re-read those yourself.
 
+## Editing online and sharing
+
+When the user wants to edit a wireframe online, generate a link to
+`https://editor.wiremark.dev/#wm=v1.<payload>`. Encode the raw source **inside**
+the Markdown fence, not the backticks or `wireframe` tag: UTF-8 bytes -> gzip ->
+Base64URL without `=` padding. Preserve indentation, Unicode, and line endings.
+Use gzip, not raw DEFLATE, ordinary Base64, or URL-encoded source text.
+
+Save the source as `example.wiremark`, then run this with Node 18+ (no packages
+or editor checkout required):
+
+```sh
+node --input-type=module - example.wiremark <<'JS'
+import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+
+const source = readFileSync(process.argv[2]);
+new TextDecoder('utf-8', { fatal: true }).decode(source);
+if (source.length > 100_000) throw new Error('Source exceeds 100,000 UTF-8 bytes');
+const payload = gzipSync(source).toString('base64url');
+const url = `https://editor.wiremark.dev/#wm=v1.${payload}`;
+if (url.length > 8_000) throw new Error('Share URL exceeds 8,000 characters');
+console.log(url);
+JS
+```
+
+Return the resulting URL as an **Edit online** Markdown link. Execute the
+encoding rather than guessing or truncating a payload. If code execution is
+unavailable, provide <https://editor.wiremark.dev/> and the source to paste.
+For a document exceeding either limit, provide a `.wiremark` file instead.
+Links contain the entire source and open an editable snapshot; later changes
+do not update an existing link. Details: <https://docs.wiremark.dev/tools/sharing>.
+
 Further reading: <https://docs.wiremark.dev> (human docs),
 <https://docs.wiremark.dev/reference/icons> (icon gallery).

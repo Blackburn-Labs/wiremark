@@ -19,6 +19,8 @@ Wireframe #home mobile
   Button "Delete" outlined startIcon=Delete
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE12LMQ7CMAxF957CCndgY6CwdGBKJWY3GBKRxlHqIHp7jMgALNb__z2fQ6FrwZlg41nvzFOI1AHsc-6xaAAYmePUMsDgOMGJUm19XDPfCma_gt-CGdLET9OYzejo59ESFud16auIdmPxQQYUCYZEF1gEi7zV3cGTu3-ZR4ok6nKV-Kd-UPcC4wlc780AAAA)
+
 ## The built-in vocabulary
 
 wiremark ships ~400 built-in icons: the **filled (baseline) style of Google's
@@ -40,6 +42,8 @@ Icon Search          // keyless, bare
 Icon "Search"        // keyless, quoted — identical
 Button "Go" startIcon=ArrowForward
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISeVSUPBMzs9TCE5NLErOUIADfX2F7NTKnNTiYh2FpMQiuDoliEIlbOoKS_NLUlMUHjVMUchMSc0ryUxOzAHqcyotKQHpdM9XUiguSSwqARlk61hUlF_ull9UnliUwgUAAKhSQZgAAAA)
 
 One precedence note for keyless names: bare tokens are first tried as sizing,
 enums, and boolean flags, so `Fab large` reads as a *size*. Quote the name
@@ -72,6 +76,8 @@ Wireframe #home
       Icon logo
       Button "Buy" startIcon=brand
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEy2NPQ7CMAyF95ziKVwATNYOZKIDGxJzCoFUauvKTQv09Jio8vL8fvTVdx4mA3T8YtjLgVCOEu1Xq34jYXho4OASuYXc2a0WSxvfnj_VkYy5tRKfEvqIXeI-6uY0jj6ICuDK3DWbBmqFFdL2-zlndayfvxZTDpL_jaowzQ8nKay6mgAAAA)
 
 Inline icons are **path data only** by design — monochrome, black, and nothing
 to sanitize — and they take precedence over injected and built-in icons of the
