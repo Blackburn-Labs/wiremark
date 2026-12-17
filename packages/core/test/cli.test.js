@@ -323,3 +323,14 @@ test('cli: a missing src= icon degrades to a placeholder + warning, not a failur
   assert.ok(existsSync(join(dir, 'a.svg')));
   assert.ok(res.stderr.includes(`${join(dir, 'a.wiremark')}: warning: icon "logo": cannot load "./missing.svg"`));
 });
+
+test('cli: children under a leaf warn with a line number and still write SVG', (t) => {
+  const dir = tmpProject(t);
+  writeFileSync(join(dir, 'leaf.wiremark'), 'Wireframe\n  Button "Parent"\n    Typography "Dropped child"\n');
+  const res = runCLI(['leaf.wiremark'], dir);
+  assert.equal(res.status, 0);
+  assert.match(res.stderr, /warning: Button is a leaf; its 1 child \(Typography\) is not drawn \(line 2\)/);
+  const svg = readFileSync(join(dir, 'leaf.svg'), 'utf8');
+  assert.match(svg, />Parent<\/text>/);
+  assert.doesNotMatch(svg, /Dropped child/);
+});

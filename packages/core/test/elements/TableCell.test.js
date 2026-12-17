@@ -6,7 +6,7 @@ import { parse, render } from '../../src/index.js';
 import { layout } from '../../src/layout.js';
 
 /**
- * TableCell -- one table cell, implemented as a text LEAF with `flex: true` so
+ * TableCell -- one table cell, implemented as a row container with `flex: true` so
  * equal-flex sibling cells split the row width (FAMILY 1 -- Table). The keyless
  * literal is the label; `align` (keyed, left/center/right) anchors that label.
  */
@@ -242,4 +242,66 @@ test('cell labels wider than their column share are trimmed with a trailing elli
   for (const l of labels) {
     assert.doesNotMatch(svg, new RegExp(l), `full string should not be emitted: ${l}`);
   }
+});
+
+test('composed: action and input cells render their children with no placeholder', () => {
+  const src = `Wireframe #t w=900 h=600
+  Table
+    TableBody
+      TableRow
+        TableCell "ada@example.com"
+        TableCell
+          TextField "Email" value="ada@example.com"
+        TableCell align=right
+          Button "Disable" outlined
+          Icon Check
+`;
+  const doc = parse(src);
+  assert.deepEqual(doc.diagnostics, []);
+  const row = layout(doc)[0].root.children[0].children[0].children[0];
+  assert.equal(row.children.length, 3);
+  const [label, input, action] = row.children;
+  assert.equal(label.w, input.w);
+  assert.equal(input.w, action.w);
+  assert.equal(input.children[0].node.component, 'TextField');
+  assert.equal(action.children[0].node.component, 'Button');
+  assert.equal(action.children[1].node.component, 'Icon');
+  for (const cell of [label, input, action]) {
+    assert.ok(cell.h >= Math.max(...cell.children.map((child) => child.h)) + 16);
+  }
+  const { svg, diagnostics } = render(doc, { embedFont: false });
+  assert.deepEqual(diagnostics, []);
+  assert.match(svg, /Disable/);
+  assert.match(svg, /Email/);
+  assert.doesNotMatch(svg, />Cell<\/text>|NaN|Infinity/);
+});
+
+test('TableCell keeps explicit label before children, including empty labels', () => {
+  const doc = parse('Wireframe\n  TableCell "Status"\n    Button "Active"\n  TableCell ""\n');
+  const [mixed, empty] = doc.frames[0].children;
+  assert.deepEqual(mixed.children.map((child) => child.component), ['Typography', 'Button']);
+  assert.equal(mixed.children[0].props.label, 'Status');
+  assert.equal(empty.children[0].props.label, '');
+  const { svg } = render(doc);
+  assert.match(svg, /Status/);
+  assert.match(svg, /Active/);
+  assert.doesNotMatch(svg, />Cell<\/text>/);
+});
+
+test('TableCell align packs nested children and padding overrides its inset', () => {
+  const child = (align, padding = 1) => firstBox(`Wireframe w=500 h=300\n  Table\n    TableRow\n      TableCell align=${align} padding=${padding}\n        Button "Act"`).children[0].children[0];
+  const left = child('left');
+  const center = child('center');
+  const right = child('right');
+  assert.ok(left.children[0].x < center.children[0].x);
+  assert.ok(center.children[0].x < right.children[0].x);
+  assert.equal(left.children[0].x - left.x, 8);
+  const flush = child('left', 0);
+  assert.equal(flush.children[0].x, flush.x);
+});
+
+test('TableCell still warns when its nested control is itself misused as a container', () => {
+  const doc = parse('Wireframe\n  TableCell\n    Button "Parent"\n      Typography "Lost"\n');
+  assert.deepEqual(doc.diagnostics, [{ severity: 'warning',
+    message: 'Button is a leaf; its 1 child (Typography) is not drawn', loc: { line: 3 } }]);
 });

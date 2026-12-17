@@ -30,7 +30,7 @@ Do not invent components.
   guess a name; check `reference.md`.
 - Indentation is containment: a line indented under another is its child. Two
   spaces per level, never tabs. Only components marked `[c]` in `reference.md`
-  take children -- children under a leaf are dropped *silently*.
+  take children -- children under a leaf are not drawn and produce a warning.
 - Quoted = drawn text, and quoting it is mandatory (`TextField "Email"`, never
   `TextField Email`). Bare = setting: enum value (`outlined`), boolean flag
   (`checked`), sizing token, number, or icon name. Never quote a setting:
@@ -60,8 +60,8 @@ Do not invent components.
   `Button "Save" startIcon=Check`); unknown names degrade to a placeholder.
 - Hard errors (must fix): tabs, unquoted text, quoted enum/number, unknown
   component/prop, bad enum value. Soft warnings (still renders): missing
-  background/anchor target, unknown icon. Silent (check yourself): a `to=`
-  link to a nonexistent frame, children nested under a leaf component.
+  background/anchor target, unknown icon, children nested under a leaf component.
+  Silent (check yourself): a `to=` link to a nonexistent frame.
 - Out of scope: styling (`style=`/`sx=`/colors), breakpoints, x/y coordinates.
 
 ## Gotchas
@@ -79,8 +79,7 @@ the `ListItem` label).
 After writing or editing a wireframe, validate it: save the source as
 `x.wiremark` and run `npx @wiremark/cli x.wiremark -o x.svg` (Node 18+). Hard
 errors exit non-zero with a line number; warnings print to stderr while the
-SVG is still written. Dead `to=` links and children under leaf components are
-silent -- re-read those yourself.
+SVG is still written. Dead `to=` links are silent -- re-read those yourself.
 
 ## Editing online and sharing
 

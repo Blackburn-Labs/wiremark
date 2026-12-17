@@ -3,7 +3,7 @@
 Every component the renderer implements, with its props. Legend:
 
 - `Name [c]` -- accepts children (indent them under it). **Anything without
-  `[c]` is a leaf: children indented under it are silently dropped.**
+  `[c]` is a leaf: children indented under it are not drawn and produce a warning.**
 - `[w h]` -- takes bare sizing tokens, width then height (`240px`, `30%`, `*`,
   or a bare flex weight); there is no keyed `width=`/`height=` form.
 - `[~]` -- accepts filler amount tokens `~N`/`~Nw`/`~Nl`/`_`.
@@ -80,7 +80,7 @@ TableHead [c]
 TableBody [c]
 TableFooter [c]
 TableRow [c] -- selected:B*
-TableCell [~] -- label:T* (keyless only), align:(left|center|right)=left, filler:(squiggle|lorem|blocks)
+TableCell [c] [~] -- label:T* (keyless only), align:(left|center|right)=left, filler:(squiggle|lorem|blocks)
 Badge -- badgeContent:T*, variant:(standard|dot)=standard*
 
 INPUTS

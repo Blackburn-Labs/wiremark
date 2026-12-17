@@ -152,10 +152,10 @@ fields, and a primary button that links to a `#dashboard` frame.
     tabs in indentation, unquoted text, an unknown component or property, an
     invalid or quoted enum value, the same prop set twice (e.g. via both
     `gap=` and `spacing=`). *Soft warnings* still render: a missing
-    `background=`/`anchor=` target, an unknown icon. *Silently accepted* --
-    no error, no warning, content just missing -- so check these yourself: a
-    `to=` link to a nonexistent frame, and children indented under a leaf
-    component (anything without `[c]` in the list below drops its subtree).
+    `background=`/`anchor=` target, an unknown icon, or children indented under
+    a leaf component (anything without `[c]` in the list below drops its
+    subtree). *Silently accepted* -- no error, no warning -- so check this
+    yourself: a `to=` link to a nonexistent frame.
 
 16. **Out of scope -- do not reach for these.** No styling (`style=`, `sx=`,
     colors, themes -- hand-drawn is the only render model), no responsive
@@ -256,8 +256,7 @@ Wireframe #detail background=#shell anchor=#content
 To validate a wireframe, render it: save the block's contents as `x.wiremark`
 and run `npx @wiremark/cli x.wiremark -o x.svg` (Node 18+). Hard errors exit
 non-zero with a line number; warnings print to stderr while the SVG is still
-written. Remember rule 15: dead `to=` links and children under leaf components
-are silent -- inspect those by eye.
+written. Remember rule 15: dead `to=` links are silent -- inspect those by eye.
 
 ## Editing online and sharing
 
@@ -298,7 +297,7 @@ This list is generated from the renderer's own component registry, so it is
 exactly what renders today. Legend:
 
 - `Name [c]` -- accepts children (indent them under it). **Anything without
-  `[c]` is a leaf: children indented under it are silently dropped.**
+  `[c]` is a leaf: children indented under it are not drawn and produce a warning.**
 - `[w h]` -- takes bare sizing tokens, width then height (rule 6).
 - `[~]` -- accepts filler amount tokens `~N`/`~Nw`/`~Nl`/`_` (rule 8).
 - Each property is `name|alias:TYPE=default`, with `*` appended when the value
@@ -368,7 +367,7 @@ TableHead [c]
 TableBody [c]
 TableFooter [c]
 TableRow [c] -- selected:B*
-TableCell [~] -- label:T* (keyless only), align:(left|center|right)=left, filler:(squiggle|lorem|blocks)
+TableCell [c] [~] -- label:T* (keyless only), align:(left|center|right)=left, filler:(squiggle|lorem|blocks)
 Badge -- badgeContent:T*, variant:(standard|dot)=standard*
 
 INPUTS

@@ -282,6 +282,22 @@ function resolveNode(raw) {
   if (sizes.length) node.size = { w: sizes[0], h: sizes[1] }; // SPEC ss.4: width then height
   if (filler) node.filler = filler;
 
+  // TableCell keeps the compact text form while also accepting real controls.
+  // Only an otherwise empty cell gets the fallback label; explicit children
+  // should never acquire a stray "Cell" placeholder beside them.
+  if (node.component === 'TableCell'
+      && (props.label !== undefined || filler || node.children.length === 0)) {
+    const label = {
+      component: 'Typography',
+      props: { label: props.label ?? (filler ? undefined : 'Cell'),
+        noWrap: true, align: props.align ?? 'left', filler: props.filler },
+      children: [], line: node.line,
+      ...(filler ? { filler } : {}),
+      ...(node.children.length === 0 ? { size: { w: /** @type {Size} */ ({ unit: 'fill' }) } } : {}),
+    };
+    node.children.unshift(label);
+  }
+
   // Card flatten (SPEC ss.5.3): a Card with no explicit Card* children treats
   // all of its children as living in one implicit CardContent, so the layout
   // engine sees a uniform Card -> CardContent -> ... shape either way.
@@ -345,6 +361,26 @@ function resolveFrame(raw) {
   const children = raw.children.map(resolveNode);
   if (typeof props.filler === 'string') inheritFillerStyle(children, props.filler);
   return { id, preset, props, children, line: raw.line };
+}
+
+/**
+ * Leaf strategies never lay out their children. Keep the resolved subtree for
+ * callers, but report the lost content before rendering so parse-only validation
+ * and CLI hosts surface the same warning.
+ * @param {ResolvedNode[]} nodes
+ * @param {Diagnostic[]} diagnostics
+ */
+function checkLeafChildren(nodes, diagnostics) {
+  for (const node of nodes) {
+    if (getComponent(node.component)?.intrinsic && node.children.length) {
+      const count = node.children.length;
+      const names = [...new Set(node.children.map((child) => child.component))].join(', ');
+      diagnostics.push(diagnostic('warning',
+        `${node.component} is a leaf; its ${count} ${count === 1 ? 'child' : 'children'} (${names}) ${count === 1 ? 'is' : 'are'} not drawn`,
+        { line: node.line }));
+    }
+    checkLeafChildren(node.children, diagnostics);
+  }
 }
 
 /**
@@ -617,6 +653,7 @@ export function resolve(roots, options = {}) {
   const frames = frameRoots.map((r) => resolveFrame(r));
   for (const frame of frames) {
     checkElementIds(frame, diagnostics);
+    checkLeafChildren(frame.children, diagnostics);
     annotateIcons(frame.children, scopes, diagnostics);
   }
   return font ? { frames, diagnostics, flow, font } : { frames, diagnostics, flow };
