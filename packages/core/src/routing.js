@@ -2,7 +2,7 @@
 import {
   measureText, CONNECTOR_SPREAD, FRAME_FLOW_GAP, CHANNEL_TRACK_GAP, CHANNEL_PAD,
   FLOW_LANE_MARGIN, FLOW_LANE_GAP, CONNECTOR_LABEL_PAD, CONNECTOR_LABEL_CLEAR,
-  CONNECTOR_LABEL_STAGGER,
+  CONNECTOR_LABEL_STAGGER, CONNECTOR_LABEL_MAX_WIDTH, truncateText,
 } from './metrics.js';
 
 /**
@@ -39,6 +39,43 @@ import {
  *             mainNear?: number, mainFar?: number }} PlanNode
  * @typedef {{ from: string, to: string, label?: string, index: number }} PlanEdge
  */
+
+/**
+ * Collapse navigation links for display only, preserving first declaration order
+ * and one route per direction. Both layout and rendering must use this view;
+ * the public navigation graph keeps its individual labelled edges.
+ * @param {{ from: string, to: string, label?: string }[]} edges
+ * @returns {PlanEdge[]}
+ */
+export function visualEdges(edges) {
+  /** @type {Map<string, { edge: PlanEdge, labels: Set<string> }>} */
+  const groups = new Map();
+  edges.forEach((e, index) => {
+    const key = JSON.stringify([e.from, e.to]);
+    let group = groups.get(key);
+    if (!group) {
+      group = { edge: { from: e.from, to: e.to, index }, labels: new Set() };
+      groups.set(key, group);
+    }
+    if (e.label) group.labels.add(e.label);
+  });
+  return [...groups.values()].map(({ edge, labels }) => {
+    if (labels.size) edge.label = mergedCaption([...labels]);
+    return edge;
+  });
+}
+
+/** Fit distinct captions using the active render's font metrics. @param {string[]} labels */
+function mergedCaption(labels) {
+  const full = labels.join(' / ');
+  if (measureText(full, 12).w <= CONNECTOR_LABEL_MAX_WIDTH) return full;
+  for (let count = labels.length - 1; count > 0; count--) {
+    const candidate = `${labels.slice(0, count).join(' / ')} / +${labels.length - count}`;
+    if (measureText(candidate, 12).w <= CONNECTOR_LABEL_MAX_WIDTH) return candidate;
+  }
+  const suffix = labels.length > 1 ? ` / +${labels.length - 1}` : '';
+  return truncateText(labels[0], 12, CONNECTOR_LABEL_MAX_WIDTH - measureText(suffix, 12).w) + suffix;
+}
 
 const EPS = 0.5;
 
@@ -515,10 +552,10 @@ export function inferComponents(placed, graph, dir) {
   // one frame-layout built from the same graph.
   /** @type {{ from: string, to: string, label?: string, index: number }[]} */
   const drawn = [];
-  graph.edges.forEach((e, i) => {
+  visualEdges(graph.edges).forEach((e) => {
     const s = rectById.get(e.from), d = rectById.get(e.to);
     if (!s || !d || s === d) return;
-    drawn.push({ from: e.from, to: e.to, label: e.label, index: i });
+    drawn.push({ from: e.from, to: e.to, label: e.label, index: e.index });
   });
 
   // Connected components over the undirected drawable edges (frames in no edge

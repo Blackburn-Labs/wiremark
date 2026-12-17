@@ -136,7 +136,7 @@ test('lane assignment: a skip edge picks the nearer side and nests by rank span'
 });
 
 test('label stagger: captions that collide along the cross axis offset on the main axis', () => {
-  // Two same-pair edges (distinct labels) share one channel, both straight at the
+  // Opposite-direction edges share one channel, both straight at the
   // channel centre; their wide labels overlap in cross, so the second staggers by
   // CONNECTOR_LABEL_STAGGER on the main axis rather than stacking exactly.
   const placed = rects([
@@ -146,7 +146,7 @@ test('label stagger: captions that collide along the cross axis offset on the ma
   const geom = connectorGeometry(placed, {
     edges: [
       { from: 'a', to: 'b', label: 'First wide caption here' },
-      { from: 'a', to: 'b', label: 'Second wide caption here' },
+      { from: 'b', to: 'a', label: 'Second wide caption here' },
     ],
   }, 'TD');
   const l1 = geom.find((g) => g.label === 'First wide caption here').labelAt;
@@ -268,7 +268,9 @@ for (const [shape, src] of Object.entries(SAME_PAIR_SKIPS)) {
       const { placed, geom } = sceneFromSrc(src, dir);
       // the pathological pair really is routed as skips (6-point lane routes)
       const skips = geom.filter((g) => g.points.length === 6);
-      assert.ok(skips.length >= 2, 'at least two skip (lane) edges are present');
+      const sameDirection = shape.startsWith('two distinct');
+      assert.equal(skips.length, sameDirection ? 1 : 2, 'same-direction skips merge; reverse skips stay separate');
+      if (sameDirection) assert.equal(skips[0].label, 'Open D / Jump to D');
       for (let i = 0; i < geom.length; i++)
         for (let j = i + 1; j < geom.length; j++) {
           assert.ok(!polylinesCross(geom[i].points, geom[j].points),
