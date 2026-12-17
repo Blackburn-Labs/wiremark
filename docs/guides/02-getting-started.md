@@ -71,6 +71,8 @@ Take this line:
 TextField "Email" startIcon=Email required
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISeVSUAhJrShxy0zNSVFQcs1NzMxRUiguSSwq8UzOz7MFCygUpRaWAnWmcAEAUqtIn0AAAAA)
+
 - `TextField` — the **component name** (always PascalCase).
 - `"Email"` — a **keyless property**: a quoted text literal. wiremark resolves
   it to the field's `label`, so this is the field labelled "Email".

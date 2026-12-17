@@ -17,6 +17,8 @@ Wireframe #login mobile
 Wireframe #dashboard landscape
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQzslPz8xTyM1PysxJ5eIKR0ikJBZnJOUnFqUo5CTmpRQnJxakcgEA9G9HPDgAAAA) (loads both frames)
+
 The name is optional, but you need one on any frame you want to link to.
 
 ## Linking: `to=#id`
@@ -30,6 +32,8 @@ ListItem "Settings" to=#settings
 Box * * to=#detail            // an entire region is clickable
 Card to=#product              // the whole card navigates
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE22PsU4DMRBE-_uKkdPRpKGlCTRIFEggpd74FnvF3fpkbyD5-zgmwF3Arux9M7OzlcxvmUbGig80TgN3wGZvlhTuRYJC1MEnNRLlHpbuVj2VuEuU-4o-SbFH47HCbCYaimtMubzObumAm3qblKvPgNlZr0EKVquLIHOQGiwFfhD_Tru2zn2Nauopp37vDbgysMj4jGlg-DOq9CGBjEvXbX_rzbd-PU4pZJriEfEW7uF75BaKWYcrwU_XZUIr9499-1-ylyp_4eevgetO05_165oBAAA)
 
 The `to=` value is always a frame anchor.
 
@@ -126,6 +130,8 @@ Wireframe #base portrait visible=false
   Anchor #console * 200px  // a fixed 200px-tall strip at the bottom
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE02PsQqDQBBEe79iiF1ADCkDFiG_EEi9p6seOW-PvVX07wNGSKac4r2Zl1fulSZG6SgzkqgpecPis3eBm55C5gK4x3YURTmRj_hPXaMPvHK-gRfWzUYfB5CThWEjo5WYJfwjjgZnXC-XtO4IQu9X7r5NZRQCsqlPINspTsxkKorXb--BqTqeBI7a96Ayx675HqFd1pQ__XNLMiilccPpcUyQ2dJsp-IDmVqnBQcBAAA)
+
 ### Composing into a region: `anchor=#id`
 
 A foreground frame picks a region with `anchor=#id` (alias `at=`), given
@@ -183,6 +189,8 @@ Wireframe #shell visible=false
     Toolbar
       Typography h6 "Acme"
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE0WNMQ6DMBAEe79iBX-gc0HegER9Nge2co5PZ4Hg90EiUrqZZmbOxqtRYfQtsQiO3HIQ9itJYweMqi-yG4CpVgk_vu3SuhlpupAGdGMs3Dk3_3t8UlFhBIrvzer-WfzzcF96f3DRdQAAAA)
 
 - `visible` defaults to `true`.
 - `visible=false` omits the frame from standalone drawing **but does not** stop

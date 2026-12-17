@@ -18,6 +18,8 @@ Card
   Typography ~2
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISeVSUNDXV3DNyy9Nz1AoyVdIzs_NLc3LTE4sSVUoyUhVyEmszC8tsQIqc04sSgFSCgohlQX56UWJBRmVChnGYBHP3HR0mTojLgCfX7XwbQAAAA)
+
 Reserve real text for the words that matter — a screen title, a primary button,
 a key label — and let filler stand in for the rest.
 
@@ -33,6 +35,8 @@ Button contained "Save"
 TextField outlined "Email"
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEyXJSwqAIBAA0L2nGKY7tC-oCyS0HnRKwR8yhd6-qO17u698VIoMAzeKJbAC0L3ks1JxHdwIOJnI-PJ8ieQEJichn9gCbnR_o7nJ6jlYyJeE_5ZIPqB6AHKqGklhAAAA)
+
 The rule matters less than the consistency. Pick one; stick to it.
 
 ## Use filler amounts to show hierarchy
@@ -47,6 +51,8 @@ Stack column gap=1
   Typography caption ~6w // a one-line caption
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE12MwQrCMBBE7_2KAc9SxOLNr1DwvIlrE5pkQ7ql9pJvV1oUdI4z783NF34UiowdPynmwA1wUbIDrIQpJvSUz4d3CVyXLH2h7Ba4DvU4Y03bgjA6KQr1uh78sLXDNxs7mVEpqacAI_cFJogd_jVLWb0k1NO8aZJ4H3ziz9K8AHRBXz-8AAAA)
+
 Match the filler to the real content's shape and the wireframe tells the story.
 
 ## Name frames, and link with intent
@@ -60,6 +66,8 @@ of screens into a navigable map for free.
 Button "Continue" contained to=#checkout
 ListItem "Order history" to=#orders
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE2WNywrCMBBF9_mKYfoLbt3oShDcCF2HdGqCJhMmE2j-3rQUVNzN49x7xiA0i40EAy025hcZgFNV5QR45qQhVUJwfbIh0QTKx8F5ck-u2tFrKHpRioA3mUjA952l4cbxeirGjB_JV_TeMj_EZt_AH7ps_-APv1f80ZutoHkDJwFbA8AAAAA)
 
 ## Factor shared chrome once
 

@@ -26,12 +26,16 @@ Stack row gap=2
   Button "Save" contained
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE1XIOw6AIBAFwN5TvOAN7G30CBTWL7AaIiwE8XN8bZ1yllBlrUyCXh6mEgWR6g_HIh1gG92Omm9sLOPwDTCdrWWFmalOovmd5SUGLmtjUPHdC-MxsH5fAAAA)
+
 ```wireframe
 Stack column gap=2
   TextField "Email"
   TextField "Password" startIcon=Lock
   Button "Sign in" contained
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE13MQQrCMBBG4X1P8RNv4L4bQUFwIVRwPUzGMjSZhGRKe3yLS7cfj_fWJp9GWXCSnXJNgkQWO1OVAZiceAGXtGbDTHU8Hwi8ZPebSooI10yawr8-qfettBjQnZrfudj4KLz8usvqXgxh0tmgFo6_OalJHL4RctZ6jwAAAA)
 
 `Grid` handles repeating cells — a card gallery, a stat row:
 
@@ -41,6 +45,8 @@ Grid cols=3 gap=2
   Card
   Card
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISVXIScxLKU5OLEjlUlBwL8pMUUjOzym2NVZITyywNQKKKSg4JxalYGEAAIDfbPVMAAAA)
 
 ## Sizing tokens
 
@@ -55,6 +61,8 @@ Box 100% 30%     // full width, 30% of available height
 Box * *          // fill both axes
 Box 2            // flex weight 2 (see below)
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE3WOSw7CMAxE9z3FSAgJqkoNnxNwia4d6pBILqnaQHN8TNUsWGDJC9vzPNOFid1EA2PHmYZRGELPfr7TyBVwixnnqxkzaqzVttu8hJ4buCACelMQsop6Dg-fNu5kzB4X7Y1zL9UqlnyzrqP7R9bFrZBfFxuTB2WeSyzgVySsqdY3ejvMzLAscTlWH1ClRwjkAAAA)
 
 ### Value types
 
@@ -90,6 +98,8 @@ Stack row
   Box 2     // 2/3 of the row width
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISVXIScxLKU5OLEjlUlAILklMzlYoyi8HshUUnPIrFAxBDAV9fQVDfWOF_DSFkoxUkLxCeWZKSQZclRFMlRE2VQBoLABndQAAAA)
+
 ## Putting it together: an app shell
 
 Layout components nest to build real screens. Here is the classic
@@ -112,6 +122,8 @@ Wireframe #dashboard landscape
         Card
         Card
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE32QOwvCQBCE-_yKIWJjFR_YpVALFayMYL0mZxJMssfegebfe5gzPhC7GfZjmZljKeosVCsMMjLFiUkyVNRkJiWtAmCh9ZLECeDAXJ28dq7VnAvpokUxR7hIaxW6U2IpvUD4inEUDTF60Eu-YTKL9M17YFca62VntlbVCDfsvsByPCic-gHslWaxpmOkMz-wRFlbNrnnjHd9llGfYy1lhpQrE0-Rk44n_bOVW-KPCY6v5XzW90VmvssH98r7hT5bfdBvqb_wvl1wB6Hi-ya_AQAA) (includes link targets)
 
 Reading the sizing:
 

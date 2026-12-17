@@ -23,6 +23,8 @@ Stack row              // parent
   Box * *              // sibling of the first Box
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISeVSUAguSUzOVijKL1dAAfr6CgWJRal5JVwgnlN-hYIWEKIrSc7IzElRyE-DmMIFEQ-pLMhPL0osyKjEqhRoFl4zizOTcjLz0kFKSzJSFdIyi4pLwJoAcQ_Lrb8AAAA)
+
 Indentation follows **YAML's whitespace conventions**:
 
 - **Spaces only — tabs are not allowed.** A parser should reject tabs.
@@ -45,6 +47,8 @@ Some components have no properties at all and are valid as a bare name:
 Divider
 Spacer
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISeVSUHDJLMtMSS0CsoILEpOBDADgxaixJgAAAA)
 
 ## Properties: keyed and keyless
 
@@ -79,6 +83,8 @@ tokens mark "settings".
 TextField label="Outlined" variant=outlined value="Outlined"
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISeVSUAhJrShxy0zNSVHISUxKzbFV8i8tycnMS01RUihLLMpMzCuxzYeKAAVySlORVHABAOJ-mRtSAAAA)
+
 Here the **label** reads "Outlined" and the **value** reads "Outlined", while
 `variant=outlined` is plainly an enum — the quotes (or their absence) tell you,
 and the parser, which is which.
@@ -95,6 +101,8 @@ and must be written:
 TextField "Email"        // correct
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISeVSUAhJrShxy0zNSVFQcs1NzMxRUoACfX2F5PyiotTkEi4AoCyeNjkAAAA)
+
 ## How keyless resolution works
 
 A keyless property is just a keyed property with the `key=` left off. These two
@@ -104,6 +112,8 @@ lines are identical:
 TextField "Email" outlined value="example@email.com"
 TextField label="Email" variant=outlined value="example@email.com"
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISeVSUAhJrShxy0zNSVFQcs1NzMxRUsgvLcnJzEtNUShLzClNtVWCqnVIBUnrJefnKqFoy0lMSs2xhWkuSyzKTMwrsSXCEABHEa9IjwAAAA)
 
 The governing principle: **every keyless value must resolve to exactly one
 property by its value or type alone.** To guarantee that, component definitions
@@ -125,6 +135,8 @@ Typography h6 "Acme"
 Button "Buy" contained
 Button contained "Buy"
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISeVSUAipLMhPL0osyKhUUHJMzk1VUsgwQxXOMIPKAIWdSktK8vMUlJxKK5UUkvPzShIz81JTEBJwIYgSLgBAOVAicwAAAA)
 
 > **Style tip (non-binding).** The grammar accepts any order, but pick a
 > convention and stick to it — for example, always put the string literal last.
@@ -155,6 +167,8 @@ Box * *
   Typography "Up 12% this week"   // correct
 ```
 
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQTq1IzC3ISeVSUHDKr1DQUtACshQUQioL8tOLEgsyKhWUQgsUDI1UFUoyMosVylNTs5WA8vr6Csn5RUWpySVcAAa-kgtMAAAA)
+
 ## Comments
 
 `#` is reserved for anchors (frame ids and links), so comments use `//` to the
@@ -163,6 +177,8 @@ end of the line:
 ```wireframe
 Button "Save" contained   // submits the form
 ```
+
+[Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwXBwQ2AIBAEwD9VbLAAerAFH75PXeIlHBg4jOU7s2tn7mLEwk_sKQzAOt1bRdzkZcTZqotWXgBSwpiHqQ_4TeTWLfyMMridQwAAAA)
 
 ## Recap
 
