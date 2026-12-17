@@ -53,8 +53,10 @@ Do not invent components.
   `background=#shell` composes it underneath another frame; `Anchor #region`
   + `anchor=#region` places foreground content inside the shell (drop the
   preset when using `anchor=`); `direction=TD|LR` orients multi-frame flow.
-- Every element accepts `to=#frame-id`, making it a link; the navigation graph
-  is inferred from those links (frames only, no deep links). Multiple visible
+- Every element accepts `to=#frame-id`, making it a link; use comma-separated
+  targets (`to=#members,#admins`) for a branching action. Each target gets an
+  edge labelled with the action text; an SVG click follows the first target.
+  The graph is inferred from those links (frames only, no deep links). Multiple visible
   frames render as a flow chart automatically.
 - Icon props take Material icon names, forgivingly spelled (`Icon Search`,
   `Button "Save" startIcon=Check`); unknown names degrade to a placeholder.
