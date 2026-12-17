@@ -13,8 +13,8 @@ block tagged `wireframe` (or a standalone `.wiremark` file).
 Wireframe #login mobile
   Stack column gap=2
     Typography h4 "Sign in"
-    TextField "Email" type=email
-    TextField "Password" type=password
+    TextField "Email"
+    TextField "Password"
     Button "Sign in" contained to=#dashboard
 ```
 
