@@ -1,0 +1,27 @@
+Flow TD
+
+Wireframe #account-type w=300 h=250 padding=2 gap=1.5
+  Typography h5 "Create an account"
+  Typography body2 "Step 1: choose an account type"
+  TextField "Account type" select placeholder="Personal or Business" fullWidth
+  Button "Continue" contained to=#personal-details,#business-details
+
+Wireframe #personal-details w=300 h=290 padding=2 gap=1.5
+  Typography h5 "Personal details"
+  Typography body2 "When Personal is selected"
+  TextField "Full name" fullWidth
+  TextField "Date of birth" fullWidth
+  Button "Create personal account" contained
+  Stack row gap=1
+    Button "Back" outlined to=#account-type
+    Button "Restart" to=#account-type
+
+Wireframe #business-details w=300 h=290 padding=2 gap=1.5
+  Typography h5 "Business details"
+  Typography body2 "When Business is selected"
+  TextField "Company name" fullWidth
+  TextField "Tax ID" fullWidth
+  Button "Create business account" contained
+  Stack row gap=1
+    Button "Back" outlined to=#account-type
+    Button "Restart" to=#account-type
