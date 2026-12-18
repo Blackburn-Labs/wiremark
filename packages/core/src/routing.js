@@ -522,8 +522,15 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
   };
   const mainOf = p => dir === 'LR' ? p.x : p.y;
   const crossOf = p => dir === 'LR' ? p.y : p.x;
+  // Measurements belong to this plan: never retain a font metric across renders.
+  const measurements = new Map();
+  const measure = label => {
+    if (!measurements.has(label)) measurements.set(label, measureText(label, CONNECTOR_LABEL_FONT_SIZE));
+    return measurements.get(label);
+  };
+  const boxAt = (point, label) => captionBox(point, label, measure(label));
   const extent = label => {
-    const e = measureText(label, CONNECTOR_LABEL_FONT_SIZE);
+    const e = measure(label);
     return {
       main: dir === 'LR' ? e.w : e.h,
       cross: dir === 'LR' ? e.h : e.w
@@ -556,6 +563,37 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
       ...plan,
       channelCenters: naturalWidths.map((w, i) => bands[i].far + w / 2)
     }, fakeNodes, [], bands, {}, dir);
+    const geometry = new Map(rs.map(route => [route, {
+      segments: route.points.slice(1).map((b, i) => ({
+        a: route.points[i],
+        b
+      })),
+      head: arrowBox(route)
+    }]));
+    // Channel indexes are local to this pass and invalidated after a detour.
+    const channels = new Map();
+    let crossCoordinates;
+    const crosses = () => crossCoordinates ??= [...new Set(rs.flatMap(route => route.points.map(crossOf)))];
+    const obstaclesFor = ch => {
+      if (!channels.has(ch)) {
+        const near = bands[ch].far,
+          far = bands[ch + 1].near;
+        channels.set(ch, rs.map(route => {
+          const g = geometry.get(route);
+          const segments = g.segments.filter(s => Math.min(mainOf(s.a), mainOf(s.b)) <= far && Math.max(mainOf(s.a), mainOf(s.b)) >= near);
+          const headNear = dir === 'LR' ? g.head.x : g.head.y;
+          const headFar = headNear + (dir === 'LR' ? g.head.w : g.head.h);
+          const head = headNear <= far && headFar >= near ? g.head : null;
+          return {
+            route,
+            segments,
+            head
+          };
+        }).filter(g => g.segments.length || g.head));
+      }
+      return channels.get(ch);
+    };
+    let spatial = buildSegmentIndex(rs);
     const seated = [];
     for (const r of rs) if (fallback.has(r.index)) {
       const slot = slots.get(r.index),
@@ -564,48 +602,57 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
       const old = r.points,
         c = crossOf(mainOf(old[0]) < mainOf(old.at(-1)) ? spec.kind === 'adjacent' ? old.at(-1) : old[2] : old[0]),
         e = extent(r.label);
-      const returnCross = crossOf(old[r.points.length === 2 ? 1 : 2]);
       const turns = [bayTurnFor(-1), bayTurnFor(1), c - e.cross - 2 * extra, c + e.cross + 2 * extra];
-      for (const other of rs) for (const p of other.points) {
-        const cross = crossOf(p);
+      for (const cross of crosses()) {
         turns.push(cross - extra, cross + extra, cross - e.cross - 2 * extra, cross + e.cross + 2 * extra);
       }
+      const forward = mainOf(old[0]) < mainOf(old.at(-1));
+      const start = forward ? m : m + slot.step,
+        end = forward ? m + slot.step : m;
+      // Insert the caption visit into the stem crossing the reserved rows;
+      // preserve the original across-run and its crossing-minimizing order.
+      const prefix = forward ? spec.kind === 'adjacent' ? old.slice(0, -1) : old.slice(0, 3) : old.slice(0, 1);
+      const suffix = forward ? spec.kind === 'adjacent' ? old.slice(-1) : old.slice(3) : old.slice(1);
+      const stemCross = crossOf(prefix.at(-1));
+      const fixedOwners = spatial.crossingOwners([...prefix, toXY(stemCross, start)], r);
+      spatial.crossingOwners([toXY(stemCross, end), ...suffix], r, fixedOwners);
+      const unavoidable = fixedOwners.size;
       const choices = forceExterior ? [bayTurnFor(baySide(spec))] : [...new Set(turns)];
-      const candidates = choices.map(turn => {
-        const side = Math.sign(turn - c),
-          center = turn - side * (e.cross / 2 + extra);
-        if (!side || Math.abs(turn - c) < e.cross + 2 * extra) return null;
-        const forward = mainOf(old[0]) < mainOf(old.at(-1));
-        const start = forward ? m : m + slot.step,
-          end = forward ? m + slot.step : m;
-        // Insert the caption visit into the stem crossing the reserved rows;
-        // preserve the original across-run and its crossing-minimizing order.
-        const prefix = forward ? spec.kind === 'adjacent' ? old.slice(0, -1) : old.slice(0, 3) : old.slice(0, 1);
-        const suffix = forward ? spec.kind === 'adjacent' ? old.slice(-1) : old.slice(3) : old.slice(1);
-        const stemCross = crossOf(prefix.at(-1));
-        const points = [...prefix, toXY(stemCross, start), toXY(turn, start), toXY(turn, end), toXY(stemCross, end), ...suffix];
-        const supportingSegment = prefix.length;
-        const labelAt = toXY(center, start),
-          box = captionBox(labelAt, r.label);
-        if (seated.some(b => boxesOverlap(box, b))) return null;
-        if (points.slice(1).some((p, i) => i !== supportingSegment && segmentHits(points[i], p, box))) return null;
-        for (const other of rs) {
-          if (headBoxHits(other, box)) return null;
-          if (other !== r && other.points.slice(1).some((p, i) => segmentHits(other.points[i], p, box))) return null;
-        }
-        // A detour must also respect captions already frozen in this pass.
-        if (seated.some(box => points.slice(1).some((p, i) => segmentHits(points[i], p, box)))) return null;
-        let crossings = 0;
-        for (const other of rs) if (other !== r && pathsCross(points, other.points)) crossings++;
-        return {
-          points,
-          labelAt,
-          box,
-          crossings,
-          reach: Math.abs(turn - c)
+      // Fixed portions supply a proven lower bound on crossed route pairs. The
+      // first safe reach-ordered choice attaining it is the exact full-sort winner.
+      const supportingSegment = prefix.length;
+      let chosen = null;
+      for (const turn of choices.sort((a, b) => Math.abs(a - c) - Math.abs(b - c))) {
+        const evaluate = () => {
+          const side = Math.sign(turn - c),
+            center = turn - side * (e.cross / 2 + extra);
+          if (!side || Math.abs(turn - c) < e.cross + 2 * extra) return null;
+          const points = [...prefix, toXY(stemCross, start), toXY(turn, start), toXY(turn, end), toXY(stemCross, end), ...suffix];
+          const labelAt = toXY(center, start),
+            box = boxAt(labelAt, r.label);
+          if (seated.some(b => boxesOverlap(box, b))) return null;
+          if (points.slice(1).some((p, i) => i !== supportingSegment && segmentHits(points[i], p, box))) return null;
+          for (const obstacles of obstaclesFor(slot.ch)) {
+            if (obstacles.head && boxesOverlap(obstacles.head, box)) return null;
+            if (obstacles.route !== r && obstacles.segments.some(s => segmentHits(s.a, s.b, box))) return null;
+          }
+          // A detour must also respect captions already frozen in this pass.
+          if (seated.some(box => points.slice(1).some((p, i) => segmentHits(points[i], p, box)))) return null;
+          const owners = spatial.crossingOwners([toXY(stemCross, start), toXY(turn, start), toXY(turn, end), toXY(stemCross, end)], r, new Set(fixedOwners), chosen?.crossings);
+          const crossings = owners.size;
+          if (chosen && crossings >= chosen.crossings) return null;
+          return {
+            points,
+            labelAt,
+            box,
+            crossings,
+            reach: Math.abs(turn - c)
+          };
         };
-      }).filter(Boolean).sort((a, b) => a.crossings - b.crossings || a.reach - b.reach);
-      const chosen = candidates[0];
+        const candidate = evaluate();
+        if (candidate && (!chosen || candidate.crossings < chosen.crossings)) chosen = candidate;
+        if (chosen?.crossings === unavoidable) break;
+      }
       if (!chosen) {
         if (!forceExterior) return planCaptions({
           ...plan,
@@ -616,6 +663,13 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
       r.points = chosen.points;
       r.labelAt = chosen.labelAt;
       seated.push(chosen.box);
+      geometry.get(r).segments = r.points.slice(1).map((b, i) => ({
+        a: r.points[i],
+        b
+      }));
+      spatial = buildSegmentIndex(rs);
+      channels.delete(slot.ch);
+      crossCoordinates = undefined;
     }
     let migrated = false;
     for (const r of rs) {
@@ -624,14 +678,14 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
         near = bands[ch]?.far,
         far = near + naturalWidths[ch];
       const preferred = toXY((r._labelSpan[0] + r._labelSpan[1]) / 2, r._labelMain);
-      const candidates = onRouteCaptionCandidates(r, rs, near, far, dir, extra);
+      const candidates = onRouteCaptionCandidates(r, crosses(), near, far, dir, extra, measure(r.label));
       candidates.sort((a, b) => Math.hypot(a.x - preferred.x, a.y - preferred.y) - Math.hypot(b.x - preferred.x, b.y - preferred.y));
       const found = candidates.find(p => {
-        const box = captionBox(p, r.label);
+        const box = boxAt(p, r.label);
         if (r.points.slice(1).some((b, i) => i !== p.segment && segmentHits(r.points[i], b, box))) return false;
-        return !seated.some(b => boxesOverlap(box, b)) && rs.every(other => {
-          if (headBoxHits(other, box)) return false;
-          return other === r || !other.points.slice(1).some((p, i) => segmentHits(other.points[i], p, box));
+        return !seated.some(b => boxesOverlap(box, b)) && obstaclesFor(ch).every(obstacles => {
+          if (obstacles.head && boxesOverlap(obstacles.head, box)) return false;
+          return obstacles.route === r || !obstacles.segments.some(s => segmentHits(s.a, s.b, box));
         });
       });
       if (found) {
@@ -639,7 +693,7 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
           x: found.x,
           y: found.y
         };
-        seated.push(captionBox(found, r.label));
+        seated.push(boxAt(found, r.label));
       } else {
         fallback.add(r.index);
         migrated = true;
@@ -654,7 +708,7 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
   if (!finalRoutes || !finalBands) throw new Error('Caption planning did not converge');
   if (fallback.size) {
     const points = finalRoutes.flatMap(r => r.points);
-    const boxes = finalRoutes.filter(r => r.label).map(r => captionBox(r.labelAt, r.label));
+    const boxes = finalRoutes.filter(r => r.label).map(r => boxAt(r.labelAt, r.label));
     const min = Math.min(...points.map(crossOf), ...boxes.map(b => dir === 'LR' ? b.y : b.x));
     const max = Math.max(...points.map(crossOf), ...boxes.map(b => dir === 'LR' ? b.y + b.h : b.x + b.w));
     plan.lane.lowExtent = Math.max(plan.lane.lowExtent, Math.min(...nodes.map(n => n.cross0)) - min + extra);
@@ -664,6 +718,61 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
   plan.captionBands = finalBands;
   return plan;
 }
+/**
+ * Conservative axis index for exact proper-crossing tests. Index lifetime is one
+ * planning pass, and every accepted reroute rebuilds it before another query.
+ * @param {*[]} routes
+ * @param {typeof segCross} [crossing] exact predicate, injectable for work-count tests
+ */
+export function buildSegmentIndex(routes, crossing = segCross) {
+  const vertical = [],
+    horizontal = [];
+  for (const owner of routes) for (let i = 1; i < owner.points.length; i++) {
+    const a = owner.points[i - 1],
+      b = owner.points[i];
+    const isVertical = a.x === b.x;
+    (isVertical ? vertical : horizontal).push({
+      a,
+      b,
+      owner,
+      key: isVertical ? a.x : a.y
+    });
+  }
+  vertical.sort((a, b) => a.key - b.key);
+  horizontal.sort((a, b) => a.key - b.key);
+  const lower = (array, key) => {
+    let lo = 0,
+      hi = array.length;
+    while (lo < hi) {
+      const mid = lo + hi >>> 1;
+      if (array[mid].key < key) lo = mid + 1;else hi = mid;
+    }
+    return lo;
+  };
+  return {
+    crossingOwners(points, exclude, owners = new Set(), limit = Infinity) {
+      if (owners.size >= limit) return owners;
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1],
+          b = points[i],
+          isVertical = a.x === b.x;
+        const opposite = isVertical ? horizontal : vertical;
+        const min = isVertical ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
+        const max = isVertical ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
+        for (let j = lower(opposite, min); j < opposite.length && opposite[j].key <= max; j++) {
+          const entry = opposite[j];
+          if (entry.owner === exclude || owners.has(entry.owner)) continue;
+          if (crossing(a, b, entry.a, entry.b)) {
+            owners.add(entry.owner);
+            if (owners.size >= limit) return owners;
+          }
+        }
+      }
+      return owners;
+    }
+  };
+}
+
 /** Allocate only the channel rows actually needed by detouring captions.
  * @param {*[]} routes @param {Set<number>} fallback @param {number[]} naturalWidths
  * @param {(label:string)=>{main:number,cross:number}} extent @param {number} extra
@@ -706,10 +815,10 @@ function captionBands(widths) {
   return bands;
 }
 /** Candidate centers are ON a particular owning segment, never free-floating.
- * @param {*} r @param {*[]} rs @param {number} near @param {number} far
- * @param {Direction} dir @param {number} extra
+ * @param {*} r @param {number[]} crosses @param {number} near @param {number} far
+ * @param {Direction} dir @param {number} extra @param {{w:number,h:number}} text
  */
-function onRouteCaptionCandidates(r, rs, near, far, dir, extra) {
+function onRouteCaptionCandidates(r, crosses, near, far, dir, extra, text) {
   const mainOf = p => dir === 'LR' ? p.x : p.y,
     crossOf = p => dir === 'LR' ? p.y : p.x;
   const toXY = (cross, main) => dir === 'LR' ? {
@@ -719,7 +828,6 @@ function onRouteCaptionCandidates(r, rs, near, far, dir, extra) {
     x: cross,
     y: main
   };
-  const text = measureText(r.label, CONNECTOR_LABEL_FONT_SIZE);
   const e = {
     main: dir === 'LR' ? text.w : text.h,
     cross: dir === 'LR' ? text.h : text.w
@@ -738,7 +846,7 @@ function onRouteCaptionCandidates(r, rs, near, far, dir, extra) {
       const lo = Math.min(ac, bc),
         hi = Math.max(ac, bc);
       const cs = [(ac + bc) / 2, lo + e.cross / 2 + extra, hi - e.cross / 2 - extra];
-      for (const other of rs) for (const p of other.points) cs.push(crossOf(p) - e.cross / 2 - extra, crossOf(p) + e.cross / 2 + extra);
+      for (const cross of crosses) cs.push(cross - e.cross / 2 - extra, cross + e.cross / 2 + extra);
       for (const c of cs) if (c >= lo && c <= hi) candidates.push({
         ...toXY(c, am),
         segment: i - 1
@@ -752,13 +860,18 @@ function onRouteCaptionCandidates(r, rs, near, far, dir, extra) {
       });
     }
   }
-  return candidates;
+  const seen = new Set();
+  return candidates.filter(p => {
+    const key = `${p.segment}:${p.x}:${p.y}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
-/** @param {Point} p @param {string} label @returns {{x:number,y:number,w:number,h:number}} */
-function captionBox(p, label) {
-  const e = measureText(label, CONNECTOR_LABEL_FONT_SIZE),
-    pad = CONNECTOR_LABEL_PAD + CONNECTOR_LABEL_SAFETY_PAD;
+/** @param {Point} p @param {string} label @param {{w:number,h:number}} [e] @returns {{x:number,y:number,w:number,h:number}} */
+function captionBox(p, label, e = measureText(label, CONNECTOR_LABEL_FONT_SIZE)) {
+  const pad = CONNECTOR_LABEL_PAD + CONNECTOR_LABEL_SAFETY_PAD;
   return {
     x: p.x - e.w / 2 - pad,
     y: p.y - e.h / 2 - pad,
@@ -775,8 +888,8 @@ function segmentHits(a, b, r) {
   if (a.x === b.x) return a.x > r.x && a.x < r.x + r.w && Math.max(a.y, b.y) > r.y && Math.min(a.y, b.y) < r.y + r.h;
   return a.y > r.y && a.y < r.y + r.h && Math.max(a.x, b.x) > r.x && Math.min(a.x, b.x) < r.x + r.w;
 }
-/** @param {{points:Point[]}} route @param {{x:number,y:number,w:number,h:number}} box */
-function headBoxHits(route, box) {
+/** @param {{points:Point[]}} route @returns {{x:number,y:number,w:number,h:number}} */
+function arrowBox(route) {
   const tip = route.points.at(-1),
     prev = route.points.at(-2);
   const vertical = tip.x === prev.x;
@@ -789,12 +902,12 @@ function headBoxHits(route, box) {
     x: tip.x + Math.sign(prev.x - tip.x) * depth,
     y: tip.y
   };
-  return boxesOverlap(box, {
+  return {
     x: Math.min(tip.x, back.x) - (vertical ? wing : 0),
     y: Math.min(tip.y, back.y) - (vertical ? 0 : wing),
     w: Math.abs(tip.x - back.x) + (vertical ? 2 * wing : 0),
     h: Math.abs(tip.y - back.y) + (vertical ? 0 : 2 * wing)
-  });
+  };
 }
 
 /**
