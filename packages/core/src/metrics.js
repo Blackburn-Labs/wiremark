@@ -82,6 +82,8 @@ export const CONNECTOR_LABEL_MAX_WIDTH = 240;
 /** Connector caption size and geometric clearance beyond its paper knockout. */
 export const CONNECTOR_LABEL_FONT_SIZE = 12;
 export const CONNECTOR_LABEL_SAFETY_PAD = 1;
+/** Ignore subpixel arithmetic noise when translating a channel plan. */
+export const ROUTING_GEOMETRY_EPS = 1e-7;
 /** Half-stroke allowance around the full arrowhead envelope. */
 export const CONNECTOR_STROKE_PAD = 0.5;
 /** Arbitrary positive rank size used only by normalized channel planning. */

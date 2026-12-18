@@ -276,3 +276,53 @@ test('public rendering restores metrics after extreme caption fonts', () => {
   assert.notEqual(custom.svg, before);
   assert.equal(render(src).svg, before);
 });
+
+// A caption may borrow unused port slack, but crowded or narrow faces must keep
+// the validated fallback rather than forcing overlapping or reordered anchors.
+const signInSource = readFileSync(new URL('./fixtures/flow-captions/sign-in.wiremark', import.meta.url), 'utf8');
+const signInVariants = {
+  exact: signInSource,
+  narrow: signInSource.replace('#sign-in w=300', '#sign-in w=180'),
+  wide: signInSource.replace('#sign-in w=300', '#sign-in w=800'),
+  unequal: signInSource.replace('#member-home w=290', '#member-home w=600').replace('#admin-home w=290', '#admin-home w=100'),
+  crowded: signInSource.replace('to=#member-home,#admin-home,#login-error', 'to=#member-home,#admin-home,#login-error,#sso,#locked\n  Button "Help" to=#help') + '\nWireframe #sso w=160 h=100\n  Button "Return" to=#sign-in\nWireframe #locked w=600 h=360\n  Button "Unlock" to=#sign-in\nWireframe #help w=240 h=80\n  Button "Back" to=#sign-in\n'
+};
+for (const [variant, src] of Object.entries(signInVariants)) for (const direction of ['TD', 'LR']) for (const font of fonts) {
+  test(`caption port slack: ${variant} ${direction} metrics ${font.width}/${font.leading}`, () => {
+    const result = scene(src, direction, font);
+    assert.ok(Object.values(result.counts).every(n => n === 0), JSON.stringify(result.examples));
+    const baselineCrossings = variant === 'crowded' && direction === 'TD' ? 4 : variant === 'unequal' && direction === 'TD' && font.width === 3 ? 1 : 0;
+    assert.ok(result.crossingPairs <= baselineCrossings, 'port expansion must not introduce crossings');
+    if ((variant === 'exact' || variant === 'wide') && font.width === 1) {
+      const target = JSON.parse(result.geometry).find(r => r.from === 'admin-home' && r.to === 'sign-in');
+      assert.equal(target.points.length, 2, 'available port slack should keep admin return straight');
+      const forward = JSON.parse(result.geometry).find(r => r.from === 'sign-in' && r.to === 'admin-home');
+      assert.equal(forward.points.length, 2, 'caption placement must not transfer the detour to the opposite direction');
+    }
+  });
+}
+
+// Closely touching projected events must reserve identical capacity before and
+// after component packing translates the plan into document coordinates.
+test('fractional caption event boundaries survive disconnected component translation', () => {
+  const src = source('cycles', 42),
+    font = {
+      width: 3,
+      leading: 4
+    };
+  const original = scene(src, 'LR', font),
+    base = JSON.parse(original.geometry);
+  for (const height of [0.125, 695, 1000000]) {
+    const shifted = scene(`Wireframe #unlinked w=200 h=${height}\n` + src, 'LR', font);
+    assert.ok(Object.values(shifted.counts).every(n => n === 0), JSON.stringify(shifted.examples));
+    const routes = JSON.parse(shifted.geometry),
+      delta = routes[0].points[0].y - base[0].points[0].y;
+    for (let i = 0; i < routes.length; i++) {
+      assert.equal(routes[i].points.length, base[i].points.length);
+      for (let j = 0; j < routes[i].points.length; j++) {
+        assert.ok(Math.abs(routes[i].points[j].x - base[i].points[j].x) < 1e-6, 'main capacity unchanged');
+        assert.ok(Math.abs(routes[i].points[j].y - base[i].points[j].y - delta) < 1e-6, 'cross geometry translates uniformly');
+      }
+    }
+  }
+});

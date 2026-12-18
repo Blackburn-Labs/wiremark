@@ -2,7 +2,7 @@
 import {
   measureText, CONNECTOR_SPREAD, FRAME_FLOW_GAP, CHANNEL_TRACK_GAP, CHANNEL_PAD,
   FLOW_LANE_MARGIN, FLOW_LANE_GAP, CONNECTOR_LABEL_PAD, CONNECTOR_LABEL_CLEAR, ARROW_HEAD, ARROW_SPREAD,
-  CONNECTOR_LABEL_FONT_SIZE, CONNECTOR_LABEL_SAFETY_PAD, CONNECTOR_STROKE_PAD, ROUTING_RANK_UNIT,
+  CONNECTOR_LABEL_FONT_SIZE, CONNECTOR_LABEL_SAFETY_PAD, CONNECTOR_STROKE_PAD, ROUTING_RANK_UNIT, ROUTING_GEOMETRY_EPS,
   CONNECTOR_LABEL_STAGGER, CONNECTOR_LABEL_MAX_WIDTH, truncateText,
 } from './metrics.js';
 
@@ -216,6 +216,11 @@ export function planFlow(nodes, edges, dir) {
     if (e.kind === 'adjacent') e.straight = Math.abs(e.tailCross - e.headCross) < EPS;
   });
 
+  // A straight bidirectional pair needs room for a caption beside the OTHER
+  // shaft. Borrow only unused face slack; never reorder neighboring ports or
+  // clamp two ports together. Constrained faces keep the safe detour fallback.
+  spaceStraightPairCaptions(drawn, byPair, dir);
+
   // --- Lane LEVELS (now that anchors are known). Nest by rank span, then by anchor
   // proximity to the lane side: the skip whose anchor sits NEAREST the side takes the
   // OUTERMOST lane. Ordering by declaration index instead let two same-pair / same-
@@ -334,6 +339,52 @@ export function planFlow(nodes, edges, dir) {
 
   const plan = { maxRank, channelWidths, lane, routes };
   return planCaptions(plan, nodes, dir);
+}
+
+/** Expand aligned pair ports only when every incident face preserves its order.
+ * @param {*[]} edges @param {Map<string,number[]>} pairs @param {Direction} dir
+ */
+function spaceStraightPairCaptions(edges, pairs, dir) {
+  const clearance = CONNECTOR_LABEL_PAD + CONNECTOR_LABEL_SAFETY_PAD;
+  for (const indices of pairs.values()) {
+    if (indices.length !== 2) continue;
+    const pair = indices.map(i => edges[i]);
+    if (!pair.every(e => e.kind === 'adjacent' && e.straight)) continue;
+    const spread = Math.max(CONNECTOR_SPREAD, ...pair.map(e => {
+      if (!e.label) return 0;
+      const text = measureText(e.label, CONNECTOR_LABEL_FONT_SIZE);
+      return (dir === 'LR' ? text.h : text.w) / 2 + clearance + CONNECTOR_LABEL_CLEAR;
+    }));
+    if (spread <= CONNECTOR_SPREAD) continue;
+    const mid = (pair[0].tailCross + pair[1].tailCross) / 2;
+    const ordered = pair.slice().sort((a, b) => a.tailCross - b.tailCross);
+    const proposed = new Map(ordered.map((e, i) => [e, mid + (i - .5) * spread]));
+    const fits = ordered.every(e => ['tail', 'head'].every(end => {
+      const node = end === 'tail' ? e.s : e.d,
+        face = end === 'tail' ? e.sFace : e.dFace;
+      const old = e[end + 'Cross'],
+        next = proposed.get(e);
+      if (next < node.cross0 + clearance || next > node.cross1 - clearance) return false;
+      return edges.every(other => {
+        if (pair.includes(other)) return true;
+        for (const otherEnd of ['tail', 'head']) {
+          const otherNode = otherEnd === 'tail' ? other.s : other.d;
+          const otherFace = otherEnd === 'tail' ? other.sFace : other.dFace;
+          if (otherNode !== node || otherFace !== face) continue;
+          const port = other[otherEnd + 'Cross'];
+          if (old === port && next !== port) return false;
+          if (old < port && next > port - clearance) return false;
+          if (old > port && next < port + clearance) return false;
+        }
+        return true;
+      });
+    }));
+    if (fits) for (const e of ordered) {
+      e.tailCross = proposed.get(e);
+      e.headCross = proposed.get(e);
+      e.poff = e.tailCross - mid;
+    }
+  }
 }
 
 /**
@@ -622,7 +673,7 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
       // first safe reach-ordered choice attaining it is the exact full-sort winner.
       const supportingSegment = prefix.length;
       let chosen = null;
-      for (const turn of choices.sort((a, b) => Math.abs(a - c) - Math.abs(b - c))) {
+      for (const turn of choices.sort((a, b) => stableDistance(Math.abs(a - c), Math.abs(b - c)))) {
         const evaluate = () => {
           const side = Math.sign(turn - c),
             center = turn - side * (e.cross / 2 + extra);
@@ -678,8 +729,8 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
         near = bands[ch]?.far,
         far = near + naturalWidths[ch];
       const preferred = toXY((r._labelSpan[0] + r._labelSpan[1]) / 2, r._labelMain);
-      const candidates = onRouteCaptionCandidates(r, crosses(), near, far, dir, extra, measure(r.label));
-      candidates.sort((a, b) => Math.hypot(a.x - preferred.x, a.y - preferred.y) - Math.hypot(b.x - preferred.x, b.y - preferred.y));
+      const candidates = onRouteCaptionCandidates(r, crosses(), near, far, dir, extra, measure(r.label), obstaclesFor(ch), seated);
+      candidates.sort((a, b) => stableDistance(Math.hypot(a.x - preferred.x, a.y - preferred.y), Math.hypot(b.x - preferred.x, b.y - preferred.y)));
       const found = candidates.find(p => {
         const box = boxAt(p, r.label);
         if (r.points.slice(1).some((b, i) => i !== p.segment && segmentHits(r.points[i], b, box))) return false;
@@ -817,8 +868,9 @@ function captionBands(widths) {
 /** Candidate centers are ON a particular owning segment, never free-floating.
  * @param {*} r @param {number[]} crosses @param {number} near @param {number} far
  * @param {Direction} dir @param {number} extra @param {{w:number,h:number}} text
+ * @param {*[]} obstacles @param {{x:number,y:number,w:number,h:number}[]} seated
  */
-function onRouteCaptionCandidates(r, crosses, near, far, dir, extra, text) {
+function onRouteCaptionCandidates(r, crosses, near, far, dir, extra, text, obstacles, seated) {
   const mainOf = p => dir === 'LR' ? p.x : p.y,
     crossOf = p => dir === 'LR' ? p.y : p.x;
   const toXY = (cross, main) => dir === 'LR' ? {
@@ -854,10 +906,32 @@ function onRouteCaptionCandidates(r, crosses, near, far, dir, extra, text) {
     } else {
       const lo = Math.max(Math.min(am, bm), near + half),
         hi = Math.min(Math.max(am, bm), far - half);
-      if (lo <= hi) for (const m of [(lo + hi) / 2, lo, hi]) candidates.push({
-        ...toXY(ac, m),
-        segment: i - 1
-      });
+      if (lo <= hi) {
+        const positions = [(lo + hi) / 2, lo, hi];
+        const paddedMain = e.main / 2 + CONNECTOR_LABEL_PAD + CONNECTOR_LABEL_SAFETY_PAD;
+        const paddedCross = e.cross / 2 + CONNECTOR_LABEL_PAD + CONNECTOR_LABEL_SAFETY_PAD;
+        const note = (cross0, cross1, main0, main1) => {
+          if (ac + paddedCross < cross0 || ac - paddedCross > cross1) return;
+          positions.push(main0 - paddedMain - CONNECTOR_LABEL_SAFETY_PAD, main1 + paddedMain + CONNECTOR_LABEL_SAFETY_PAD);
+        };
+        const noteBox = box => {
+          const cross = dir === 'LR' ? box.y : box.x,
+            main = dir === 'LR' ? box.x : box.y;
+          note(cross, cross + (dir === 'LR' ? box.h : box.w), main, main + (dir === 'LR' ? box.w : box.h));
+        };
+        for (const obstacle of obstacles) {
+          if (obstacle.head) noteBox(obstacle.head);
+          for (const segment of obstacle.segments) {
+            if (obstacle.route === r && segment.a === a && segment.b === b) continue;
+            note(Math.min(crossOf(segment.a), crossOf(segment.b)), Math.max(crossOf(segment.a), crossOf(segment.b)), Math.min(mainOf(segment.a), mainOf(segment.b)), Math.max(mainOf(segment.a), mainOf(segment.b)));
+          }
+        }
+        for (const box of seated) noteBox(box);
+        for (const m of positions) if (m >= lo && m <= hi) candidates.push({
+          ...toXY(ac, m),
+          segment: i - 1
+        });
+      }
     }
   }
   const seen = new Set();
@@ -879,14 +953,20 @@ function captionBox(p, label, e = measureText(label, CONNECTOR_LABEL_FONT_SIZE))
     h: e.h + 2 * pad
   };
 }
+/** Stable ties preserve declaration order under a uniform floating-point shift.
+ * @param {number} a @param {number} b
+ */
+function stableDistance(a, b) {
+  return Math.round(a / ROUTING_GEOMETRY_EPS) - Math.round(b / ROUTING_GEOMETRY_EPS);
+}
 /** @param {{x:number,y:number,w:number,h:number}} a @param {{x:number,y:number,w:number,h:number}} b */
 function boxesOverlap(a, b) {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  return a.x < b.x + b.w - ROUTING_GEOMETRY_EPS && b.x < a.x + a.w - ROUTING_GEOMETRY_EPS && a.y < b.y + b.h - ROUTING_GEOMETRY_EPS && b.y < a.y + a.h - ROUTING_GEOMETRY_EPS;
 }
 /** @param {Point} a @param {Point} b @param {{x:number,y:number,w:number,h:number}} r */
 function segmentHits(a, b, r) {
-  if (a.x === b.x) return a.x > r.x && a.x < r.x + r.w && Math.max(a.y, b.y) > r.y && Math.min(a.y, b.y) < r.y + r.h;
-  return a.y > r.y && a.y < r.y + r.h && Math.max(a.x, b.x) > r.x && Math.min(a.x, b.x) < r.x + r.w;
+  if (a.x === b.x) return a.x > r.x + ROUTING_GEOMETRY_EPS && a.x < r.x + r.w - ROUTING_GEOMETRY_EPS && Math.max(a.y, b.y) > r.y + ROUTING_GEOMETRY_EPS && Math.min(a.y, b.y) < r.y + r.h - ROUTING_GEOMETRY_EPS;
+  return a.y > r.y + ROUTING_GEOMETRY_EPS && a.y < r.y + r.h - ROUTING_GEOMETRY_EPS && Math.max(a.x, b.x) > r.x + ROUTING_GEOMETRY_EPS && Math.min(a.x, b.x) < r.x + r.w - ROUTING_GEOMETRY_EPS;
 }
 /** @param {{points:Point[]}} route @returns {{x:number,y:number,w:number,h:number}} */
 function arrowBox(route) {
