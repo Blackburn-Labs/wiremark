@@ -2,7 +2,7 @@
 import {
   measureText, CONNECTOR_SPREAD, FRAME_FLOW_GAP, CHANNEL_TRACK_GAP, CHANNEL_PAD,
   FLOW_LANE_MARGIN, FLOW_LANE_GAP, CONNECTOR_LABEL_PAD, CONNECTOR_LABEL_CLEAR,
-  CONNECTOR_LABEL_STAGGER,
+  CONNECTOR_LABEL_STAGGER, CONNECTOR_LABEL_MAX_WIDTH, truncateText,
 } from './metrics.js';
 
 /**
@@ -39,6 +39,52 @@ import {
  *             mainNear?: number, mainFar?: number }} PlanNode
  * @typedef {{ from: string, to: string, label?: string, index: number }} PlanEdge
  */
+
+/**
+ * Collapse navigation links for display only, preserving first declaration order
+ * and one route per direction. Both layout and rendering must use this view;
+ * the public navigation graph keeps its individual labelled edges.
+ * @param {{ from: string, to: string, label?: string }[]} edges
+ * @returns {PlanEdge[]}
+ */
+export function visualEdges(edges) {
+  /** @type {Map<string, { edge: PlanEdge, labels: Set<string> }>} */
+  const groups = new Map();
+  edges.forEach((e, index) => {
+    const key = JSON.stringify([e.from, e.to]);
+    let group = groups.get(key);
+    if (!group) {
+      group = { edge: { from: e.from, to: e.to, index }, labels: new Set() };
+      groups.set(key, group);
+    }
+    if (e.label) group.labels.add(e.label);
+  });
+  return [...groups.values()].map(({ edge, labels }) => {
+    if (labels.size) edge.label = mergedCaption([...labels]);
+    return edge;
+  });
+}
+
+/** Fit distinct captions using the active render's font metrics. @param {string[]} labels */
+function mergedCaption(labels) {
+  const full = labels.join(' / ');
+  if (measureText(full, 12).w <= CONNECTOR_LABEL_MAX_WIDTH) return full;
+  for (let count = labels.length - 1; count > 0; count--) {
+    const candidate = `${labels.slice(0, count).join(' / ')} / +${labels.length - count}`;
+    if (measureText(candidate, 12).w <= CONNECTOR_LABEL_MAX_WIDTH) return candidate;
+  }
+  const suffix = labels.length > 1 ? ` / +${labels.length - 1}` : '';
+  const budget = CONNECTOR_LABEL_MAX_WIDTH - measureText(suffix, 12).w;
+  let caption = truncateText(labels[0], 12, budget);
+  // Glyph-based truncation can retain many narrow letters. Routing and the label
+  // knockout use measureText's average width, so satisfy that budget as well.
+  const chars = [...caption];
+  while (measureText(caption, 12).w > budget && chars.length) {
+    chars.pop();
+    caption = chars.join('') + '...';
+  }
+  return caption + suffix;
+}
 
 const EPS = 0.5;
 
@@ -251,12 +297,19 @@ export function planFlow(nodes, edges, dir) {
     if (ch < 0 || ch >= maxRank) continue; // degenerate guard (hand-built rects)
     const k = runs.filter((r) => !r.straight).length;
     let w = Math.max(FRAME_FLOW_GAP, 2 * CHANNEL_PAD + Math.max(0, k - 1) * CHANNEL_TRACK_GAP);
+    let labelStack = 0;
+    let labelCount = 0;
     for (const r of runs) {
       if (!r.e.label || r.role === 'skipHead') continue; // a skip's label rides its tail run
       const ext = labelExtentMain(r.e.label, dir);
+      labelStack += ext + 2 * CONNECTOR_LABEL_PAD;
+      labelCount++;
       const off = r.trackOffset ?? 0;
       w = Math.max(w, 2 * Math.abs(off) + ext + 2 * (CONNECTOR_LABEL_PAD + CONNECTOR_LABEL_CLEAR));
     }
+    // Leave enough space to separate caption boxes even when all their cross
+    // spans collide. placeLabels uses that room only where collisions occur.
+    if (labelCount) w = Math.max(w, labelStack + (labelCount - 1) * CONNECTOR_LABEL_STAGGER + 2 * CONNECTOR_LABEL_CLEAR);
     channelWidths[ch] = w;
   }
 
@@ -445,8 +498,8 @@ export function realizeRoutes(plan, nodes, _edges, bands, _bbox, dir) {
 
 /**
  * Anchor each caption on its own across-run and de-overlap them per channel by a
- * sorted cross-axis sweep, staggering the main coordinate when boxes collide and
- * clamping it so a label box never reaches into a rank band.
+ * sorted cross-axis sweep. Colliding boxes use separate main-axis slots inside
+ * the channel reserved by planFlow; isolated captions stay on their shafts.
  * @param {*[]} routes @param {{ near: number, far: number }[]} bands @param {Direction} dir
  */
 function placeLabels(routes, bands, dir) {
@@ -462,8 +515,8 @@ function placeLabels(routes, bands, dir) {
     const near = bands[ch]?.far, far = bands[ch + 1]?.near;
     const crossMid = (/** @type {*} */ r) => (r._labelSpan[0] + r._labelSpan[1]) / 2;
     group.sort((a, b) => crossMid(a) - crossMid(b));
-    let stagger = 0;
-    let lastCrossMax = -Infinity;
+    /** @type {{ cross: number, crossExt: number, main: number, mainExt: number }[]} */
+    const seated = [];
     for (const r of group) {
       const ext = measureText(r.label, 12);
       const crossExt = dir === 'LR' ? ext.h : ext.w;
@@ -476,14 +529,27 @@ function placeLabels(routes, bands, dir) {
       const cross = hi - lo > crossExt
         ? Math.max(lo + crossExt / 2, Math.min(hi - crossExt / 2, crossMid(r)))
         : crossMid(r);
-      if (cross - crossExt / 2 < lastCrossMax) stagger += CONNECTOR_LABEL_STAGGER;
-      else stagger = 0;
-      lastCrossMax = cross + crossExt / 2;
-      let main = r._labelMain + stagger;
-      if (near != null && far != null && far > near) {
-        const half = mainExt / 2 + CONNECTOR_LABEL_PAD;
-        main = Math.max(near + half, Math.min(far - half, main));
-      }
+      const half = mainExt / 2 + CONNECTOR_LABEL_PAD;
+      const min = near != null ? near + half : -Infinity;
+      const max = far != null ? far - half : Infinity;
+      // Seat colliding captions from the near side so later ones can use all
+      // reserved space. Isolated captions remain centered on their own shaft.
+      const crowded = group.some((other) => {
+        if (other === r) return false;
+        const otherExt = measureText(other.label, 12);
+        const otherCrossExt = dir === 'LR' ? otherExt.h : otherExt.w;
+        return Math.abs(crossMid(other) - cross) < (otherCrossExt + crossExt) / 2 + 2 * CONNECTOR_LABEL_PAD;
+      });
+      const desired = crowded && Number.isFinite(min) ? min : Math.max(min, Math.min(max, r._labelMain));
+      const conflicts = seated.filter((p) => Math.abs(p.cross - cross) < (p.crossExt + crossExt) / 2 + 2 * CONNECTOR_LABEL_PAD);
+      const candidates = [desired, ...conflicts.flatMap((p) => {
+        const separation = (p.mainExt + mainExt) / 2 + 2 * CONNECTOR_LABEL_PAD + CONNECTOR_LABEL_STAGGER;
+        return [p.main - separation, p.main + separation];
+      })].filter((m) => m >= min && m <= max)
+        .sort((a, b) => Math.abs(a - desired) - Math.abs(b - desired) || a - b);
+      const main = candidates.find((m) => conflicts.every((p) =>
+        Math.abs(m - p.main) >= (p.mainExt + mainExt) / 2 + 2 * CONNECTOR_LABEL_PAD)) ?? desired;
+      seated.push({ cross, crossExt, main, mainExt });
       r.labelAt = dir === 'LR' ? { x: main, y: cross } : { x: cross, y: main };
     }
   }
@@ -515,10 +581,10 @@ export function inferComponents(placed, graph, dir) {
   // one frame-layout built from the same graph.
   /** @type {{ from: string, to: string, label?: string, index: number }[]} */
   const drawn = [];
-  graph.edges.forEach((e, i) => {
+  visualEdges(graph.edges).forEach((e) => {
     const s = rectById.get(e.from), d = rectById.get(e.to);
     if (!s || !d || s === d) return;
-    drawn.push({ from: e.from, to: e.to, label: e.label, index: i });
+    drawn.push({ from: e.from, to: e.to, label: e.label, index: e.index });
   });
 
   // Connected components over the undirected drawable edges (frames in no edge

@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { parse, render, toFlowGraph } from '../src/index.js';
+import { parse, render, toFlowGraph, toMermaid } from '../src/index.js';
 import { layout } from '../src/layout.js';
 import { layoutFrames } from '../src/frame-layout.js';
 import { connectorGeometry } from '../src/render.js';
 import { connectorArrow } from '../src/draw.js';
-import { PRESET_SIZES, FRAME_FLOW_GAP, CONNECTOR_SPREAD, CONNECTOR_WIDTH, CHANNEL_TRACK_GAP, CHANNEL_PAD } from '../src/metrics.js';
+import { labelRect, rectsOverlap } from './helpers/flow-geometry.js';
+import { PRESET_SIZES, FRAME_FLOW_GAP, CONNECTOR_SPREAD, CONNECTOR_WIDTH, CHANNEL_TRACK_GAP, CHANNEL_PAD, CONNECTOR_LABEL_MAX_WIDTH, measureText } from '../src/metrics.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures');
 /** @param {string} name */
@@ -316,4 +317,82 @@ test('frame count is robust to icons in the content (wm-clip marker, not <g tran
   // The icon adds at least one extra `<g transform>`, so the old proxy would mis-count.
   assert.ok((svg.match(/<g transform/g) ?? []).length > 2,
     'raw <g transform> is inflated by the icon -- the reason this proxy was replaced');
+});
+
+
+test('multi-frame: links sharing a destination merge visually, retaining each direction and graph label', () => {
+  const source = `Wireframe #list
+  Button "Edit" to=#dialog
+  Button "Disable" to=#dialog
+  Button "Disable" to=#dialog
+Wireframe #dialog
+  Button "Cancel" to=#list
+  Button "Disable" to=#list`;
+  for (const dir of /** @type {const} */ (['TD', 'LR'])) {
+    const doc = parse(source);
+    const graph = toFlowGraph(doc);
+    const snapshot = JSON.stringify(graph);
+    const frames = layoutFrames(layout(doc), graph, { direction: dir });
+    const geom = connectorGeometry(placedOf(frames), graph, dir);
+    assert.deepEqual(geom.map(({ from, to, label }) => ({ from, to, label })), [
+      { from: 'list', to: 'dialog', label: 'Edit / Disable' },
+      { from: 'dialog', to: 'list', label: 'Cancel / Disable' },
+    ]);
+    assert.ok(!pathsCross(geom[0].points, geom[1].points));
+    assert.ok(!rectsOverlap(labelRect(geom[0].labelAt, geom[0].label), labelRect(geom[1].labelAt, geom[1].label)), 'merged captions must not occlude one another');
+    assert.equal(JSON.stringify(graph), snapshot, 'visual grouping must not mutate graph exports');
+    assert.equal(graph.edges.length, 4);
+    assert.match(toMermaid(graph), /list -->\|Edit\| dialog/);
+    assert.match(toMermaid(graph), /list -->\|Disable\| dialog/);
+    const { svg } = render(source, { direction: dir, embedFont: false });
+    assert.match(svg, />Edit \/ Disable<\/text>/);
+    assert.match(svg, />Cancel \/ Disable<\/text>/);
+  }
+});
+
+test('multi-frame: direct graph duplicate and unlabelled links use a single connector', () => {
+  const placed = rects([{ id: 'a', x: 0, y: 0, w: 400, h: 200 }, { id: 'b', x: 0, y: 300, w: 400, h: 200 }]);
+  const geom = connectorGeometry(placed, { edges: [
+    { from: 'a', to: 'b' }, { from: 'a', to: 'b', label: 'Edit' },
+    { from: 'a', to: 'b', label: 'Edit' }, { from: 'a', to: 'missing', label: 'Missing' },
+    { from: 'a', to: 'a', label: 'Self' },
+  ] }, 'TD');
+  assert.equal(geom.length, 1);
+  assert.equal(geom[0].label, 'Edit');
+  assert.equal(connectorGeometry(placed, { edges: [{ from: 'a', to: 'b' }, { from: 'a', to: 'b' }] }, 'TD')[0].label, undefined);
+});
+
+test('multi-frame: busy frame pairs bound caption width before channel sizing in TD and LR', () => {
+  for (const dir of /** @type {const} */ (['TD', 'LR'])) {
+    for (const labels of [Array.from({ length: 20 }, (_, i) => `Action ${i}`), ['A'.repeat(200), 'Next'], ['i'.repeat(200), 'Other'], ['l'.repeat(200), 'Other']]) {
+      const source = `Wireframe #a\n${labels.map((label) => `  Button "${label}" to=#b`).join('\n')}\nWireframe #b`;
+      const doc = parse(source);
+      const graph = toFlowGraph(doc);
+      const frames = layoutFrames(layout(doc), graph, { direction: dir });
+      const routes = connectorGeometry(placedOf(frames), graph, dir);
+      assert.equal(routes.length, 1);
+      assert.match(routes[0].label, / \/ \+\d+$/);
+      assert.ok(measureText(routes[0].label, 12).w <= CONNECTOR_LABEL_MAX_WIDTH);
+      const mainGap = dir === 'LR' ? frames[1].x - frames[0].x - frames[0].w : frames[1].y - frames[0].y - frames[0].h;
+      assert.ok(mainGap <= CONNECTOR_LABEL_MAX_WIDTH + 100, 'caption cannot grow an unbounded routing channel');
+    }
+  }
+});
+
+
+test('multi-frame: long opposing merged captions never overlap or enter frames', () => {
+  for (const dir of /** @type {const} */ (['TD', 'LR'])) {
+    const doc = parse(`Wireframe #a
+  Button "Long action caption number one" to=#b
+  Button "Long action caption number two" to=#b
+Wireframe #b
+  Button "Long reverse caption number one" to=#a
+  Button "Long reverse caption number two" to=#a`);
+    const graph = toFlowGraph(doc);
+    const frames = layoutFrames(layout(doc), graph, { direction: dir });
+    const routes = connectorGeometry(placedOf(frames), graph, dir);
+    const boxes = routes.map((r) => labelRect(r.labelAt, r.label));
+    assert.ok(!rectsOverlap(boxes[0], boxes[1]));
+    for (const box of boxes) for (const frame of frames) assert.ok(!rectsOverlap(box, frame));
+  }
 });

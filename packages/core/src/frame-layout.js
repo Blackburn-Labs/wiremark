@@ -1,6 +1,6 @@
 // @ts-check
 import { FRAME_SIBLING_GAP, FRAME_COMPONENT_GAP } from './metrics.js';
-import { planFlow } from './routing.js';
+import { planFlow, visualEdges } from './routing.js';
 
 /**
  * Stage (4b) -- FRAME LAYOUT.  Position several frames as a flow chart.
@@ -57,10 +57,10 @@ export function layoutFrames(frames, graph = { nodes: [], edges: [] }, options =
   // same channels render.js will (index ties anchors to declaration order).
   /** @type {{ a: LaidOutFrame, b: LaidOutFrame, label?: string, index: number }[]} */
   const edges = [];
-  graph.edges.forEach((e, index) => {
+  visualEdges(graph.edges).forEach((e) => {
     const a = byId.get(e.from);
     const b = byId.get(e.to);
-    if (a && b && a !== b) edges.push({ a, b, label: e.label, index });
+    if (a && b && a !== b) edges.push({ a, b, label: e.label, index: e.index });
   });
 
   // Lay out each connected component on its own, then pack them along the cross

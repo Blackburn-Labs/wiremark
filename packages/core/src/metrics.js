@@ -77,6 +77,8 @@ export const FLOW_LANE_GAP = 32;
 export const CONNECTOR_LABEL_PAD = 3;
 export const CONNECTOR_LABEL_CLEAR = 6;
 export const CONNECTOR_LABEL_STAGGER = 8;
+/** Maximum text width of a merged flow connector caption, before padding. */
+export const CONNECTOR_LABEL_MAX_WIDTH = 240;
 
 /** Connector arrowhead: wing length (px) and half-spread (radians). */
 export const ARROW_HEAD = 10;

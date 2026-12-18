@@ -136,9 +136,9 @@ test('lane assignment: a skip edge picks the nearer side and nests by rank span'
 });
 
 test('label stagger: captions that collide along the cross axis offset on the main axis', () => {
-  // Two same-pair edges (distinct labels) share one channel, both straight at the
+  // Opposite-direction edges share one channel, both straight at the
   // channel centre; their wide labels overlap in cross, so the second staggers by
-  // CONNECTOR_LABEL_STAGGER on the main axis rather than stacking exactly.
+  // their padded text height plus CONNECTOR_LABEL_STAGGER on the main axis.
   const placed = rects([
     { id: 'a', x: 0, y: 0, w: 400, h: 100 },
     { id: 'b', x: 0, y: 200, w: 400, h: 100 },
@@ -146,13 +146,13 @@ test('label stagger: captions that collide along the cross axis offset on the ma
   const geom = connectorGeometry(placed, {
     edges: [
       { from: 'a', to: 'b', label: 'First wide caption here' },
-      { from: 'a', to: 'b', label: 'Second wide caption here' },
+      { from: 'b', to: 'a', label: 'Second wide caption here' },
     ],
   }, 'TD');
   const l1 = geom.find((g) => g.label === 'First wide caption here').labelAt;
   const l2 = geom.find((g) => g.label === 'Second wide caption here').labelAt;
   assert.ok(l1 && l2, 'both edges carry a labelAt');
-  assert.equal(Math.abs(l1.y - l2.y), CONNECTOR_LABEL_STAGGER, 'colliding labels stagger by one step on the main axis');
+  assert.ok(!rectsOverlap(labelRect(l1, 'First wide caption here'), labelRect(l2, 'Second wide caption here')), 'caption boxes must not overlap');
 });
 
 test('inferComponents recovers ranks, bands, and bbox from placed rects', () => {
@@ -268,7 +268,9 @@ for (const [shape, src] of Object.entries(SAME_PAIR_SKIPS)) {
       const { placed, geom } = sceneFromSrc(src, dir);
       // the pathological pair really is routed as skips (6-point lane routes)
       const skips = geom.filter((g) => g.points.length === 6);
-      assert.ok(skips.length >= 2, 'at least two skip (lane) edges are present');
+      const sameDirection = shape.startsWith('two distinct');
+      assert.equal(skips.length, sameDirection ? 1 : 2, 'same-direction skips merge; reverse skips stay separate');
+      if (sameDirection) assert.equal(skips[0].label, 'Open D / Jump to D');
       for (let i = 0; i < geom.length; i++)
         for (let j = i + 1; j < geom.length; j++) {
           assert.ok(!polylinesCross(geom[i].points, geom[j].points),

@@ -218,6 +218,10 @@ Wireframe #details landscape
 
 [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAEwvPLEpNK0rMTVVQzsgHkjmJeSnFyYkFqVwKCu5FmSkKyfk5xbbGQJ6CgnNiUYpCSb6tckpqSWJmTjF2Qa5whJFQMRRTfTLzshWUnBKTs5XA-kDWAoVDKgvy04sSCzIqFTIMFZQ8S1JzFaDalbgAhOA4O6YAAAA)
 
+- **Shared destinations.** Several links from one screen to the same destination
+  share one arrow per direction. Distinct labels are joined with ` / ` and
+  repeated labels appear once. Long captions are shortened, with `+N` for omitted
+  labels. Graph and Mermaid exports retain the individual labelled links.
 - **Direction.** The flow runs top-down by default. Add a top-level `Flow LR`
   directive — on its own line, like an `Icons` block, not inside a frame — to lay
   the whole chart out left-to-right instead (`Flow TD` is the explicit default); a
