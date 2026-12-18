@@ -15,8 +15,8 @@ version without the component list is at
 Wireframe #login mobile
   Stack column gap=2
     Typography h4 "Sign in"
-    TextField "Email" type=email
-    TextField "Password" type=password
+    TextField "Email"
+    TextField "Password"
     Button "Sign in" contained to=#dashboard
 ```
 
@@ -187,7 +187,7 @@ Wireframe #signup mobile
   Stack column gap=2
     Typography h4 "Create account"
     TextField "Full name" required
-    TextField "Email" type=email value="you@example.com"
+    TextField "Email" value="you@example.com"
     TextField "Bio" multiline rows=3
     Select "Country"
       Option "United States" selected
