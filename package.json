@@ -12,7 +12,8 @@
     "docs:reference": "node scripts/generate-reference.mjs",
     "icons:builtin": "node scripts/generate-icons.mjs",
     "render:fixtures": "node scripts/render-fixtures.mjs",
-    "font:builtin": "node scripts/generate-font.mjs"
+    "font:builtin": "node scripts/generate-font.mjs",
+    "release:check": "node scripts/check-release.mjs"
   },
   "engines": {
     "node": ">=18"
