@@ -82,7 +82,8 @@ export function parse(source, options = {}) {
  * @param {(src: string) => *} [options.loadIcon]  host icon-file loader (see `parse`)
  * @param {boolean} [options.interactive]   when true, wrap each element and frame in
  *   a <g> carrying data-wm-line / data-wm-id / data-wm-component (and data-wm-to in
- *   place of the live <a> link), so an editor host can map a click back to the
+ *   place of the live <a> link; first target for branching actions, plus JSON
+ *   data-wm-targets for all targets when there is more than one), so an editor host can map a click back to the
  *   wiremark source. Default false leaves output byte-for-byte unchanged. Core emits
  *   no script and runs nothing -- the host attaches its own click listener. A
  *   render-stage concern: a Document can be parsed once and toggled per render.

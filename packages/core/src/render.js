@@ -120,6 +120,7 @@ function renderBox(box, out, skipOverlays = false) {
   if (box.scrollbars) for (const sb of box.scrollbars) inner.push(scrollbarStrip(sb, sb.orientation, sb.value, sb.handle));
   // Any node carrying to=#id is a clickable region (SPEC ss.7.2); the facade
   // wraps it here so elements never draw their own link.
+  const targets = typeof node.props.to === 'string' && node.props.to ? node.props.to.split(',') : [];
   if (interactiveMeta) {
     // Editor mode: wrap every element in a metadata <g> so a host can map a click
     // back to its source line/id/type. The to= target is exposed as data-wm-to
@@ -128,11 +129,12 @@ function renderBox(box, out, skipOverlays = false) {
     const attrs = ` data-wm-line="${node.line}"`
       + (node.id !== undefined ? ` data-wm-id="${escape(node.id)}"` : '')
       + ` data-wm-component="${escape(node.component)}"`
-      + (node.props.to ? ` data-wm-to="${escape(node.props.to)}"` : '');
+      + (targets.length ? ` data-wm-to="${escape(targets[0])}"` : '')
+      + (targets.length > 1 ? ` data-wm-targets="${escape(JSON.stringify(targets))}"` : '');
     out.push(`<g class="wm-node"${attrs}>${inner.join('')}</g>`);
   } else {
-    out.push(node.props.to
-      ? `<a class="wm-link" href="#${escape(node.props.to)}">${inner.join('')}</a>`
+    out.push(targets.length
+      ? `<a class="wm-link" href="#${escape(targets[0])}">${inner.join('')}</a>`
       : inner.join(''));
   }
 }

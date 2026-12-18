@@ -133,6 +133,13 @@ function coerce(prop, tok, comp, loc) {
       // type and stays valid (ICONS.md ss.3).
       return value;
     case 'ref':
+      if (prop.multiple) {
+        const targets = value.split(',').map((part) => part.trim().replace(/^#/, ''));
+        if (targets.some((target) => !target || /[\s#]/.test(target)))
+          throw new WiremarkError(`${comp}: "${tok.key}=" expects nonempty frame targets separated by commas`, loc);
+        return [...new Set(targets)].join(',');
+      }
+      return value.startsWith('#') ? value.slice(1) : value;
     case 'id':
       return value.startsWith('#') ? value.slice(1) : value; // frame anchor (SPEC ss.7)
     case 'ratio':

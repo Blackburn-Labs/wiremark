@@ -35,7 +35,18 @@ Card to=#product              // the whole card navigates
 
 [Edit online](https://editor.wiremark.dev/#wm=v1.H4sIAAAAAAAAE22PsU4DMRBE-_uKkdPRpKGlCTRIFEggpd74FnvF3fpkbyD5-zgmwF3Arux9M7OzlcxvmUbGig80TgN3wGZvlhTuRYJC1MEnNRLlHpbuVj2VuEuU-4o-SbFH47HCbCYaimtMubzObumAm3qblKvPgNlZr0EKVquLIHOQGiwFfhD_Tru2zn2Nauopp37vDbgysMj4jGlg-DOq9CGBjEvXbX_rzbd-PU4pZJriEfEW7uF75BaKWYcrwU_XZUIr9499-1-ylyp_4eevgetO05_165oBAAA)
 
-The `to=` value is always a frame anchor.
+The `to=` value is a frame anchor, or a comma-separated list when an action
+can lead to several screens: `Button "Sign in" to=#members,#admins`. Do not put
+spaces around the commas. Each target contributes a flow connector and a graph /
+Mermaid edge, all captioned with the action's label. Repeated targets collapse.
+Clicking the action in an SVG follows the first target; this describes possible
+routes rather than evaluating conditions. `href=` accepts the same syntax.
+
+For API consumers, `props.to` remains a string: `members,admins` for that example
+(the leading `#` is removed from each target). With `interactive: true`,
+`data-wm-to` contains the first target and branched actions also expose
+`data-wm-targets` as a JSON array of all target ids. Single-target metadata is
+unchanged.
 
 ## Two deliberate constraints
 

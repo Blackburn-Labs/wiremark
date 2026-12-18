@@ -56,7 +56,7 @@ export { FILLER_STYLES, PRESETS } from './elements/common.js';
  * @type {Record<string, PropDef>}
  */
 export const UNIVERSAL_PROPS = {
-  to: { type: 'ref', aliases: ['href'] },
+  to: { type: 'ref', multiple: true, aliases: ['href'] },
   scrollbar: { type: 'enum', values: ['vertical', 'horizontal', 'both', 'none'] },
   scrollbarValue: { type: 'number' },
   scrollbarHandle: { type: 'number' },

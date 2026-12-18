@@ -12,6 +12,7 @@
  *
  * @typedef {Object} PropDef
  * @property {PropType} type
+ * @property {boolean} [multiple]  // ref accepts a comma-separated list of frame targets
  * @property {string[]} [values]    // enum domain
  * @property {*} [default]
  * @property {string[]} [aliases]   // alternate keyed spellings (`gap`->`spacing`, `w`->width); resolver maps them to this canonical prop (CONVENTION s.1)

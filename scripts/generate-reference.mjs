@@ -203,7 +203,7 @@ function condensedProp(name, p, keylessTargets) {
   // Booleans are always usable as bare flags (the resolver treats any declared
   // boolean prop as a keyless flag); everything else needs a keyless slot.
   const keyless = p.type === 'boolean' || keylessTargets.has(name) ? '*' : '';
-  return `${label}:${type}${dflt}${keyless}`;
+  return `${label}:${type}${p.multiple ? '[]' : ''}${dflt}${keyless}`;
 }
 
 /** One condensed line for a registry element definition. */

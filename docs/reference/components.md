@@ -14,7 +14,7 @@ These apply to *every* element (the registry injects them onto each component), 
 
 | Name | Type | Values | Default | Keyless | Aliases | Description |
 | --- | --- | --- | --- | --- | --- | --- |
-| to | reference |  |  | no | href | Makes any element (or region) a clickable link to a frame #id (ss.7.2); flow.js reads it for the navigation graph. href= is the alias. |
+| to | reference |  |  | no | href | Makes any element (or region) a clickable link to a frame #id (ss.7.2). A comma-separated list (to=#members,#admins) adds an edge per target, labelled with the action text; an SVG click follows the first target. flow.js reads it for the navigation graph. href= is the alias. |
 | padding | numeric |  |  | no | pad | Inner padding in spacing units (padding=2 -> 16px), like gap/spacing. Overrides the element's default pad when set; unset keeps the element default; padding=0 removes it. |
 | scrollbar | enum | vertical, horizontal, both, none |  | no |  | Draws a scrollbar affordance: reserves a thin gutter on the scrolled edge (right for vertical, bottom for horizontal) so the strip never covers content, clips overflow, and hugs the box edge. |
 | scrollbarValue | numeric |  | 0 | no |  | Scroll position 0-100 (0 = start/top-left). Ignored unless scrollbar is set. |

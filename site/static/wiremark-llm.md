@@ -108,7 +108,10 @@ fields, and a primary button that links to a `#dashboard` frame.
 11. **Links and flow.** Every element accepts `to=#frame-id` (alias `href=`),
     which makes that element a clickable link to a frame: `Button "Buy"
     to=#checkout`, `ListItem "Settings" to=#settings`, or a whole region
-    (`Card to=#detail`). The navigation graph is inferred entirely from these
+    (`Card to=#detail`). For a branching action, use comma-separated targets
+    without spaces: `Button "Sign in" to=#members,#admins`. Each target gets an
+    edge captioned with the action text; clicking the SVG action follows the
+    first target. `href=` accepts the same list. The navigation graph is inferred entirely from these
     links -- there is no `from`, and `to=` targets whole frames only (never
     elements inside one). Several visible frames in one document arrange
     themselves into a flow chart automatically, with connectors drawn from the
@@ -305,14 +308,15 @@ exactly what renders today. Legend:
   may be given keyless (bare, no `key=`). Enums show their values inline:
   `(a|b|c)`. A prop marked `(keyless only)` has no `key=` form at all.
 - Types: `T` quoted text, `N` number, `B` boolean flag (bare name means true),
-  `I` icon name, `R` `#frame-id` reference, `A` aspect ratio (like `16:9`).
+  `I` icon name, `R` `#frame-id` reference, `R[]` one or more comma-separated
+  frame references (e.g. `to=#members,#admins`), `A` aspect ratio (like `16:9`).
 - Universal: every component also accepts `to=#frame-id` (alias `href=`) and a
   bare `#id` token (names the element, e.g. as an `anchor=` target). The
   `Wireframe` root is described in rule 10.
 
 <!-- BEGIN GENERATED: component-list (source: the live element registry, packages/core/src/elements; regenerate with `npm run docs:reference`) -->
 ```
-UNIVERSAL (every element) -- to|href:R, scrollbar:(vertical|horizontal|both|none), scrollbarValue:N, scrollbarHandle:N, padding|pad:N, background:(hatch|crosshatch|none), denseBackground:B*, opaque:B*
+UNIVERSAL (every element) -- to|href:R[], scrollbar:(vertical|horizontal|both|none), scrollbarValue:N, scrollbarHandle:N, padding|pad:N, background:(hatch|crosshatch|none), denseBackground:B*, opaque:B*
 
 LAYOUT
 Stack [c] [w h] -- direction:(row|row-reverse|column|column-reverse)=column*, spacing|gap:N=0, divider:B*, elevation:N=0, outline:(none|solid|dashed|dotted)=none*

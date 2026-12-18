@@ -5,7 +5,7 @@
       "type": "reference",
       "keyless": false,
       "aliases": ["href"],
-      "notes": "Makes any element (or region) a clickable link to a frame #id (ss.7.2); flow.js reads it for the navigation graph. href= is the alias."
+      "notes": "Makes any element (or region) a clickable link to a frame #id (ss.7.2). A comma-separated list (to=#members,#admins) adds an edge per target, labelled with the action text; an SVG click follows the first target. flow.js reads it for the navigation graph. href= is the alias."
     },
     {
       "name": "padding",

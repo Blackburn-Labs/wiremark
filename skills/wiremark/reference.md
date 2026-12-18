@@ -11,7 +11,8 @@ Every component the renderer implements, with its props. Legend:
   may be given keyless (bare, no `key=`). Enums show their values inline:
   `(a|b|c)`. A prop marked `(keyless only)` has no `key=` form at all.
 - Types: `T` quoted text, `N` number, `B` boolean flag (bare name means true),
-  `I` icon name, `R` `#frame-id` reference, `A` aspect ratio (like `16:9`).
+  `I` icon name, `R` `#frame-id` reference, `R[]` one or more comma-separated
+  frame references (e.g. `to=#members,#admins`), `A` aspect ratio (like `16:9`).
 - Universal: every component also accepts `to=#frame-id` (alias `href=`) and a
   bare `#id` token (names the element, e.g. as an `anchor=` target). The
   `Wireframe` root is described in SKILL.md.
@@ -24,7 +25,7 @@ before concluding it does not exist.
 
 <!-- BEGIN GENERATED: component-list (source: the live element registry, packages/core/src/elements; regenerate with `npm run docs:reference`) -->
 ```
-UNIVERSAL (every element) -- to|href:R, scrollbar:(vertical|horizontal|both|none), scrollbarValue:N, scrollbarHandle:N, padding|pad:N, background:(hatch|crosshatch|none), denseBackground:B*, opaque:B*
+UNIVERSAL (every element) -- to|href:R[], scrollbar:(vertical|horizontal|both|none), scrollbarValue:N, scrollbarHandle:N, padding|pad:N, background:(hatch|crosshatch|none), denseBackground:B*, opaque:B*
 
 LAYOUT
 Stack [c] [w h] -- direction:(row|row-reverse|column|column-reverse)=column*, spacing|gap:N=0, divider:B*, elevation:N=0, outline:(none|solid|dashed|dotted)=none*
