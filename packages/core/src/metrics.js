@@ -82,6 +82,8 @@ export const CONNECTOR_LABEL_MAX_WIDTH = 240;
 /** Connector caption size and geometric clearance beyond its paper knockout. */
 export const CONNECTOR_LABEL_FONT_SIZE = 12;
 export const CONNECTOR_LABEL_SAFETY_PAD = 1;
+/** Maximum physical paper-edge gap for an explicitly adjacent annotation. */
+export const CONNECTOR_LABEL_ATTACHMENT_GAP = CONNECTOR_LABEL_CLEAR + 2 * CONNECTOR_LABEL_SAFETY_PAD;
 /** Ignore subpixel arithmetic noise when translating a channel plan. */
 export const ROUTING_GEOMETRY_EPS = 1e-7;
 /** Half-stroke allowance around the full arrowhead envelope. */

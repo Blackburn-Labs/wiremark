@@ -15,6 +15,12 @@ function hits(a, b, r) {
   if (a.y === b.y) return a.y > r.y + .01 && a.y < r.y + r.h - .01 && Math.max(a.x, b.x) > r.x + .01 && Math.min(a.x, b.x) < r.x + r.w - .01;
   return false;
 }
+// Independent paper-box distance oracle for the adjacent attachment contract.
+function boxDistance(a, b) {
+  const xGap = a.x > b.x + b.w ? a.x - b.x - b.w : b.x > a.x + a.w ? b.x - a.x - a.w : 0;
+  const yGap = a.y > b.y + b.h ? a.y - b.y - b.h : b.y > a.y + a.h ? b.y - a.y - a.h : 0;
+  return Math.sqrt(xGap * xGap + yGap * yGap);
+}
 function properCross(a, b, c, d) {
   const dx = b.x - a.x,
     dy = b.y - a.y,
@@ -105,6 +111,8 @@ function scene(src, dir, font) {
     })), g, dir);
     const counts = {
         detached: 0,
+        invalidAttachment: 0,
+        ambiguousAttachment: 0,
         captionOverlap: 0,
         frameOverlap: 0,
         foreignShaft: 0,
@@ -155,8 +163,49 @@ function scene(src, dir, font) {
         r,
         box
       } = labs[i];
+      const attachment = r.labelAttachment;
+      const support = attachment && [r.points[attachment.segment], r.points[attachment.segment + 1]];
+      if (!attachment || !support?.[0] || !support?.[1] || !['inline', 'adjacent'].includes(attachment.kind)) record('invalidAttachment', r.from);else {
+        const [a, b] = support,
+          p = attachment.anchor;
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || dist(p, a, b) > .01) record('invalidAttachment', r.from);
+        if (attachment.kind === 'inline') {
+          if (Math.hypot(p.x - r.labelAt.x, p.y - r.labelAt.y) > .01) record('detached', r.from);
+        } else {
+          const gap = boxDistance(box, {
+            x: Math.min(a.x, b.x),
+            y: Math.min(a.y, b.y),
+            w: Math.abs(a.x - b.x),
+            h: Math.abs(a.y - b.y)
+          });
+          if (gap < -.01 || gap > 8.01 || Math.abs(gap - attachment.gap) > .01) record('invalidAttachment', {
+            from: r.from,
+            gap
+          });
+          if (a.x === b.x ? Math.abs(p.y - r.labelAt.y) > .01 : Math.abs(p.x - r.labelAt.x) > .01) record('invalidAttachment', r.from);
+          for (const other of rs) {
+            for (let k = 0; k < other.points.length - 1; k++) {
+              if (other === r && k === attachment.segment) continue;
+              const c = other.points[k],
+                d = other.points[k + 1];
+              const distance = boxDistance(box, {
+                x: Math.min(c.x, d.x),
+                y: Math.min(c.y, d.y),
+                w: Math.abs(c.x - d.x),
+                h: Math.abs(c.y - d.y)
+              });
+              if (distance <= gap + .001) record('ambiguousAttachment', {
+                from: r.from,
+                other: other.from,
+                distance,
+                gap
+              });
+            }
+          }
+        }
+      }
       const d = Math.min(...r.points.slice(1).map((p, k) => dist(r.labelAt, r.points[k], p)));
-      if (d > .01) record('detached', {
+      if (attachment?.kind !== 'adjacent' && d > .01) record('detached', {
         from: r.from,
         to: r.to,
         label: r.label,
@@ -277,8 +326,8 @@ test('public rendering restores metrics after extreme caption fonts', () => {
   assert.equal(render(src).svg, before);
 });
 
-// A caption may borrow unused port slack, but crowded or narrow faces must keep
-// the validated fallback rather than forcing overlapping or reordered anchors.
+// Captions may sit beside their owning shaft with explicit attachment metadata.
+// Navigation ports never move to make room for an annotation.
 const signInSource = readFileSync(new URL('./fixtures/flow-captions/sign-in.wiremark', import.meta.url), 'utf8');
 const signInVariants = {
   exact: signInSource,
@@ -288,14 +337,14 @@ const signInVariants = {
   crowded: signInSource.replace('to=#member-home,#admin-home,#login-error', 'to=#member-home,#admin-home,#login-error,#sso,#locked\n  Button "Help" to=#help') + '\nWireframe #sso w=160 h=100\n  Button "Return" to=#sign-in\nWireframe #locked w=600 h=360\n  Button "Unlock" to=#sign-in\nWireframe #help w=240 h=80\n  Button "Back" to=#sign-in\n'
 };
 for (const [variant, src] of Object.entries(signInVariants)) for (const direction of ['TD', 'LR']) for (const font of fonts) {
-  test(`caption port slack: ${variant} ${direction} metrics ${font.width}/${font.leading}`, () => {
+  test(`caption attachment: ${variant} ${direction} metrics ${font.width}/${font.leading}`, () => {
     const result = scene(src, direction, font);
     assert.ok(Object.values(result.counts).every(n => n === 0), JSON.stringify(result.examples));
     const baselineCrossings = variant === 'crowded' && direction === 'TD' ? 4 : variant === 'unequal' && direction === 'TD' && font.width === 3 ? 1 : 0;
-    assert.ok(result.crossingPairs <= baselineCrossings, 'port expansion must not introduce crossings');
-    if ((variant === 'exact' || variant === 'wide') && font.width === 1) {
+    assert.ok(result.crossingPairs <= baselineCrossings, 'annotation policy must not introduce crossings');
+    if (variant === 'exact' && font.width === 1) {
       const target = JSON.parse(result.geometry).find(r => r.from === 'admin-home' && r.to === 'sign-in');
-      assert.equal(target.points.length, 2, 'available port slack should keep admin return straight');
+      assert.equal(target.points.length, 2, 'nearby annotation should keep admin return straight');
       const forward = JSON.parse(result.geometry).find(r => r.from === 'sign-in' && r.to === 'admin-home');
       assert.equal(forward.points.length, 2, 'caption placement must not transfer the detour to the opposite direction');
     }

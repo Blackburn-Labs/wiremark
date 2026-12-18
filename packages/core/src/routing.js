@@ -2,9 +2,20 @@
 import {
   measureText, CONNECTOR_SPREAD, FRAME_FLOW_GAP, CHANNEL_TRACK_GAP, CHANNEL_PAD,
   FLOW_LANE_MARGIN, FLOW_LANE_GAP, CONNECTOR_LABEL_PAD, CONNECTOR_LABEL_CLEAR, ARROW_HEAD, ARROW_SPREAD,
-  CONNECTOR_LABEL_FONT_SIZE, CONNECTOR_LABEL_SAFETY_PAD, CONNECTOR_STROKE_PAD, ROUTING_RANK_UNIT, ROUTING_GEOMETRY_EPS,
+  CONNECTOR_LABEL_FONT_SIZE, CONNECTOR_LABEL_SAFETY_PAD, CONNECTOR_STROKE_PAD, ROUTING_RANK_UNIT, ROUTING_GEOMETRY_EPS, CONNECTOR_LABEL_ATTACHMENT_GAP,
   CONNECTOR_LABEL_STAGGER, CONNECTOR_LABEL_MAX_WIDTH, truncateText,
 } from './metrics.js';
+
+/**
+ * Explicit annotation association, independent of navigation path geometry.
+ * Inline captions sit on their supporting segment; adjacent captions sit beside
+ * it without a leader stroke. The anchor is always on the identified segment.
+ * @typedef {Object} CaptionAttachment
+ * @property {'inline'|'adjacent'} kind
+ * @property {number} segment zero-based index into the owning route's points
+ * @property {{x:number,y:number}} anchor
+ * @property {number} [gap] maximum physical paper-edge gap for adjacent captions
+ */
 
 /**
  * Channel/track connector routing for multi-frame flows (tasks/FLOW.md).
@@ -216,11 +227,6 @@ export function planFlow(nodes, edges, dir) {
     if (e.kind === 'adjacent') e.straight = Math.abs(e.tailCross - e.headCross) < EPS;
   });
 
-  // A straight bidirectional pair needs room for a caption beside the OTHER
-  // shaft. Borrow only unused face slack; never reorder neighboring ports or
-  // clamp two ports together. Constrained faces keep the safe detour fallback.
-  spaceStraightPairCaptions(drawn, byPair, dir);
-
   // --- Lane LEVELS (now that anchors are known). Nest by rank span, then by anchor
   // proximity to the lane side: the skip whose anchor sits NEAREST the side takes the
   // OUTERMOST lane. Ordering by declaration index instead let two same-pair / same-
@@ -339,52 +345,6 @@ export function planFlow(nodes, edges, dir) {
 
   const plan = { maxRank, channelWidths, lane, routes };
   return planCaptions(plan, nodes, dir);
-}
-
-/** Expand aligned pair ports only when every incident face preserves its order.
- * @param {*[]} edges @param {Map<string,number[]>} pairs @param {Direction} dir
- */
-function spaceStraightPairCaptions(edges, pairs, dir) {
-  const clearance = CONNECTOR_LABEL_PAD + CONNECTOR_LABEL_SAFETY_PAD;
-  for (const indices of pairs.values()) {
-    if (indices.length !== 2) continue;
-    const pair = indices.map(i => edges[i]);
-    if (!pair.every(e => e.kind === 'adjacent' && e.straight)) continue;
-    const spread = Math.max(CONNECTOR_SPREAD, ...pair.map(e => {
-      if (!e.label) return 0;
-      const text = measureText(e.label, CONNECTOR_LABEL_FONT_SIZE);
-      return (dir === 'LR' ? text.h : text.w) / 2 + clearance + CONNECTOR_LABEL_CLEAR;
-    }));
-    if (spread <= CONNECTOR_SPREAD) continue;
-    const mid = (pair[0].tailCross + pair[1].tailCross) / 2;
-    const ordered = pair.slice().sort((a, b) => a.tailCross - b.tailCross);
-    const proposed = new Map(ordered.map((e, i) => [e, mid + (i - .5) * spread]));
-    const fits = ordered.every(e => ['tail', 'head'].every(end => {
-      const node = end === 'tail' ? e.s : e.d,
-        face = end === 'tail' ? e.sFace : e.dFace;
-      const old = e[end + 'Cross'],
-        next = proposed.get(e);
-      if (next < node.cross0 + clearance || next > node.cross1 - clearance) return false;
-      return edges.every(other => {
-        if (pair.includes(other)) return true;
-        for (const otherEnd of ['tail', 'head']) {
-          const otherNode = otherEnd === 'tail' ? other.s : other.d;
-          const otherFace = otherEnd === 'tail' ? other.sFace : other.dFace;
-          if (otherNode !== node || otherFace !== face) continue;
-          const port = other[otherEnd + 'Cross'];
-          if (old === port && next !== port) return false;
-          if (old < port && next > port - clearance) return false;
-          if (old > port && next < port + clearance) return false;
-        }
-        return true;
-      });
-    }));
-    if (fits) for (const e of ordered) {
-      e.tailCross = proposed.get(e);
-      e.headCross = proposed.get(e);
-      e.poff = e.tailCross - mid;
-    }
-  }
 }
 
 /**
@@ -551,8 +511,10 @@ function naturalRoutes(plan, nodes, _edges, bands, _bbox, dir) {
 /**
  * Caption geometry is planned in channel-relative coordinates before frames are
  * placed. A caption either sits on a clear segment of the ordinary route or its
- * OWN route visits a reserved exterior caption bay. A bounded migration loop
- * rechecks all captions after every reroute; at least one route migrates per pass.
+ * adjacent side annotation, or its OWN route visits a reserved caption bay. A bounded migration loop
+ * rechecks every attachment after a reroute. Each retry reserves another
+ * annotation slot or bans one side annotation, bounding the loop by twice the
+ * labelled edge count. Navigation ports are never changed by annotations.
  * Rank heights are immaterial here: captions and detours stay inside channels.
  * Compact pockets are preferred; a single exterior retry bounds greedy failures.
  * @param {*} plan
@@ -562,7 +524,8 @@ function naturalRoutes(plan, nodes, _edges, bands, _bbox, dir) {
  */
 function planCaptions(plan, nodes, dir, forceExterior = false) {
   const naturalWidths = [...plan.channelWidths];
-  const fallback = new Set();
+  const reserved = new Set();
+  const detourOnly = new Set();
   const labelled = plan.routes.filter(r => r.label);
   const toXY = (cross, main) => dir === 'LR' ? {
     x: main,
@@ -597,11 +560,11 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
   const bayCenterFor = side => side < 0 ? baseLow - extra - widest / 2 : baseCross + extra + widest / 2;
   const bayTurnFor = side => bayCenterFor(side) + side * (widest / 2 + extra);
   let finalRoutes, finalBands;
-  for (let pass = 0; pass <= labelled.length; pass++) {
+  for (let pass = 0; pass <= 2 * labelled.length; pass++) {
     const {
       widths,
       slots
-    } = reserveCaptionSlots(plan.routes, fallback, naturalWidths, extent, extra);
+    } = reserveCaptionSlots(plan.routes, reserved, naturalWidths, extent, extra);
     plan.channelWidths = widths;
     const bands = captionBands(widths);
     const fakeNodes = nodes.map(n => ({
@@ -646,10 +609,22 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
     };
     let spatial = buildSegmentIndex(rs);
     const seated = [];
-    for (const r of rs) if (fallback.has(r.index)) {
+    // Reserved slots mean inline placement failed, not that a route must bend.
+    let retryAnnotations = false;
+    for (const r of rs) if (reserved.has(r.index)) {
       const slot = slots.get(r.index),
         m = bands[slot.ch].far + slot.offset;
+      // Annotation slots are reserved independently of route bends. A nearby
+      // unambiguous side label keeps the already planned navigation path intact.
       const spec = routeByIndex.get(r.index);
+      const forward = mainOf(r.points[0]) < mainOf(r.points.at(-1));
+      const adjacent = detourOnly.has(r.index) ? null : placeAdjacentCaption(r, rs, seated, forward ? m : m + slot.step, dir, measure(r.label));
+      if (adjacent) {
+        r.labelAt = adjacent.labelAt;
+        r.labelAttachment = adjacent.attachment;
+        seated.push(adjacent.box);
+        continue;
+      }
       const old = r.points,
         c = crossOf(mainOf(old[0]) < mainOf(old.at(-1)) ? spec.kind === 'adjacent' ? old.at(-1) : old[2] : old[0]),
         e = extent(r.label);
@@ -657,7 +632,6 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
       for (const cross of crosses()) {
         turns.push(cross - extra, cross + extra, cross - e.cross - 2 * extra, cross + e.cross + 2 * extra);
       }
-      const forward = mainOf(old[0]) < mainOf(old.at(-1));
       const start = forward ? m : m + slot.step,
         end = forward ? m + slot.step : m;
       // Insert the caption visit into the stem crossing the reserved rows;
@@ -688,7 +662,7 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
             if (obstacles.route !== r && obstacles.segments.some(s => segmentHits(s.a, s.b, box))) return null;
           }
           // A detour must also respect captions already frozen in this pass.
-          if (seated.some(box => points.slice(1).some((p, i) => segmentHits(points[i], p, box)))) return null;
+          if (seated.some(box => points.slice(1).some((p, i) => segmentHits(points[i], p, box) || box.adjacent && segmentBoxDistance(box.adjacent.physical, points[i], p) <= CONNECTOR_LABEL_ATTACHMENT_GAP + ROUTING_GEOMETRY_EPS))) return null;
           const owners = spatial.crossingOwners([toXY(stemCross, start), toXY(turn, start), toXY(turn, end), toXY(stemCross, end)], r, new Set(fixedOwners), chosen?.crossings);
           const crossings = owners.size;
           if (chosen && crossings >= chosen.crossings) return null;
@@ -705,6 +679,12 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
         if (chosen?.crossings === unavoidable) break;
       }
       if (!chosen) {
+        const adjacentOwners = seated.filter(box => box.adjacent).map(box => box.adjacent.owner);
+        if (adjacentOwners.length) {
+          for (const owner of adjacentOwners) detourOnly.add(owner.index);
+          retryAnnotations = true;
+          break;
+        }
         if (!forceExterior) return planCaptions({
           ...plan,
           channelWidths: naturalWidths
@@ -713,6 +693,13 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
       }
       r.points = chosen.points;
       r.labelAt = chosen.labelAt;
+      r.labelAttachment = {
+        kind: 'inline',
+        segment: supportingSegment,
+        anchor: {
+          ...chosen.labelAt
+        }
+      };
       seated.push(chosen.box);
       geometry.get(r).segments = r.points.slice(1).map((b, i) => ({
         a: r.points[i],
@@ -722,9 +709,10 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
       channels.delete(slot.ch);
       crossCoordinates = undefined;
     }
+    if (retryAnnotations) continue;
     let migrated = false;
     for (const r of rs) {
-      if (!r.label || fallback.has(r.index)) continue;
+      if (!r.label || reserved.has(r.index)) continue;
       const ch = r._labelChannel,
         near = bands[ch]?.far,
         far = near + naturalWidths[ch];
@@ -744,9 +732,25 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
           x: found.x,
           y: found.y
         };
+        r.labelAttachment = {
+          kind: 'inline',
+          segment: found.segment,
+          anchor: {
+            x: found.x,
+            y: found.y
+          }
+        };
         seated.push(boxAt(found, r.label));
       } else {
-        fallback.add(r.index);
+        reserved.add(r.index);
+        migrated = true;
+      }
+    }
+    // A later constrained reroute must not steal an earlier annotation's
+    // closest-shaft association. Ban that side placement and replan boundedly.
+    for (const route of rs) if (route.labelAttachment?.kind === 'adjacent') {
+      if (!adjacentOwnershipClear(route, physicalCaptionBox(route.labelAt, measure(route.label)), rs, route.labelAttachment.segment)) {
+        detourOnly.add(route.index);
         migrated = true;
       }
     }
@@ -757,7 +761,7 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
     }
   }
   if (!finalRoutes || !finalBands) throw new Error('Caption planning did not converge');
-  if (fallback.size) {
+  if (reserved.size) {
     const points = finalRoutes.flatMap(r => r.points);
     const boxes = finalRoutes.filter(r => r.label).map(r => boxAt(r.labelAt, r.label));
     const min = Math.min(...points.map(crossOf), ...boxes.map(b => dir === 'LR' ? b.y : b.x));
@@ -769,6 +773,94 @@ function planCaptions(plan, nodes, dir, forceExterior = false) {
   plan.captionBands = finalBands;
   return plan;
 }
+/**
+ * Side annotation contract: the anchor stays on one existing support segment,
+ * while the physical paper edge is at most one short gap from it. No leader or
+ * navigation segment is drawn. Closest-segment checks reject ambiguous ties.
+ * @param {*} route @param {*[]} routes @param {{x:number,y:number,w:number,h:number}[]} seated
+ * @param {number} row @param {Direction} dir @param {{w:number,h:number}} text
+ */
+function placeAdjacentCaption(route, routes, seated, row, dir, text) {
+  const mainOf = p => dir === 'LR' ? p.x : p.y,
+    crossOf = p => dir === 'LR' ? p.y : p.x;
+  const toXY = (cross, main) => dir === 'LR' ? {
+    x: main,
+    y: cross
+  } : {
+    x: cross,
+    y: main
+  };
+  const main = (dir === 'LR' ? text.w : text.h) / 2 + CONNECTOR_LABEL_PAD + CONNECTOR_LABEL_SAFETY_PAD;
+  const cross = (dir === 'LR' ? text.h : text.w) / 2 + CONNECTOR_LABEL_PAD + CONNECTOR_LABEL_ATTACHMENT_GAP;
+  for (let segment = 0; segment < route.points.length - 1; segment++) {
+    const a = route.points[segment],
+      b = route.points[segment + 1];
+    if (crossOf(a) !== crossOf(b)) continue;
+    if (row - main < Math.min(mainOf(a), mainOf(b)) || row + main > Math.max(mainOf(a), mainOf(b))) continue;
+    const anchor = toXY(crossOf(a), row);
+    for (const side of [-1, 1]) {
+      const labelAt = toXY(crossOf(a) + side * cross, row),
+        box = captionBox(labelAt, route.label, text);
+      if (seated.some(other => boxesOverlap(box, other))) continue;
+      const physical = physicalCaptionBox(labelAt, text);
+      if (adjacentOwnershipClear(route, physical, routes, segment)) return {
+        labelAt,
+        box: {
+          ...box,
+          adjacent: {
+            physical,
+            owner: route
+          }
+        },
+        attachment: {
+          kind: 'adjacent',
+          segment,
+          anchor,
+          gap: CONNECTOR_LABEL_ATTACHMENT_GAP
+        }
+      };
+    }
+  }
+  return null;
+}
+/** Actual drawn paper knockout, excluding the planner's extra safety margin.
+ * @param {Point} p @param {{w:number,h:number}} text
+ */
+function physicalCaptionBox(p, text) {
+  return {
+    x: p.x - text.w / 2 - CONNECTOR_LABEL_PAD,
+    y: p.y - text.h / 2 - CONNECTOR_LABEL_PAD,
+    w: text.w + 2 * CONNECTOR_LABEL_PAD,
+    h: text.h + 2 * CONNECTOR_LABEL_PAD
+  };
+}
+/** The supporting shaft must be uniquely closest to an adjacent annotation.
+ * @param {*} route @param {{x:number,y:number,w:number,h:number}} physical @param {*[]} routes @param {number} segment
+ */
+function adjacentOwnershipClear(route, physical, routes, segment) {
+  for (const other of routes) {
+    if (rectangleDistance(physical, arrowBox(other)) <= CONNECTOR_LABEL_ATTACHMENT_GAP + ROUTING_GEOMETRY_EPS) return false;
+    for (let i = 0; i < other.points.length - 1; i++) {
+      if (other === route && i === segment) continue;
+      if (segmentBoxDistance(physical, other.points[i], other.points[i + 1]) <= CONNECTOR_LABEL_ATTACHMENT_GAP + ROUTING_GEOMETRY_EPS) return false;
+    }
+  }
+  return true;
+}
+/** @param {{x:number,y:number,w:number,h:number}} a @param {{x:number,y:number,w:number,h:number}} b */
+function rectangleDistance(a, b) {
+  return Math.hypot(Math.max(a.x - b.x - b.w, b.x - a.x - a.w, 0), Math.max(a.y - b.y - b.h, b.y - a.y - a.h, 0));
+}
+/** @param {{x:number,y:number,w:number,h:number}} box @param {Point} a @param {Point} b */
+function segmentBoxDistance(box, a, b) {
+  return rectangleDistance(box, {
+    x: Math.min(a.x, b.x),
+    y: Math.min(a.y, b.y),
+    w: Math.abs(a.x - b.x),
+    h: Math.abs(a.y - b.y)
+  });
+}
+
 /**
  * Conservative axis index for exact proper-crossing tests. Index lifetime is one
  * planning pass, and every accepted reroute rebuilds it before another query.
@@ -825,13 +917,13 @@ export function buildSegmentIndex(routes, crossing = segCross) {
 }
 
 /** Allocate only the channel rows actually needed by detouring captions.
- * @param {*[]} routes @param {Set<number>} fallback @param {number[]} naturalWidths
+ * @param {*[]} routes @param {Set<number>} reserved @param {number[]} naturalWidths
  * @param {(label:string)=>{main:number,cross:number}} extent @param {number} extra
  */
-function reserveCaptionSlots(routes, fallback, naturalWidths, extent, extra) {
+function reserveCaptionSlots(routes, reserved, naturalWidths, extent, extra) {
   const reserve = naturalWidths.map(() => 0),
     slots = new Map();
-  for (const r of routes) if (fallback.has(r.index)) {
+  for (const r of routes) if (reserved.has(r.index)) {
     const ch = r.kind === 'adjacent' ? r.channel : r.tailChannel;
     const e = extent(r.label),
       step = e.main + 2 * extra,
@@ -1038,6 +1130,10 @@ export function realizeRoutes(plan, nodes, _edges, bands, _bbox, dir) {
     if (r.label) {
       out.label = r.label;
       out.labelAt = toXY(crossOf(r.labelAt), mapMain(mainOf(r.labelAt)));
+      out.labelAttachment = {
+        ...r.labelAttachment,
+        anchor: toXY(crossOf(r.labelAttachment.anchor), mapMain(mainOf(r.labelAttachment.anchor)))
+      };
     }
     return out;
   });

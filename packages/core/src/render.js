@@ -340,12 +340,14 @@ function boundsOf(placed, conn) {
  * Each connector leaves its source's main face, crosses the inter-rank channel on
  * an assigned parallel track (skip-rank edges detour onto a lane outside the
  * component), and enters its target's main face -- so connectors never cut through
- * frames, never tangle, and their captions sit on their own track inside the
- * widened channel. Pure + deterministic; exported for testing.
+ * frames. Captions declare an inline or nearby adjacent attachment to one own
+ * segment; their annotation placement never changes navigation ports. Complex
+ * constrained scenes may use a caption detour after nearby placement fails.
+ * Pure + deterministic; exported for testing.
  * @param {Placed[]} placed
  * @param {FlowGraph} graph
  * @param {'TD'|'LR'} dir
- * @returns {{ from: string, to: string, tail: Point, head: Point, points: Point[], label?: string, labelAt?: Point }[]}
+ * @returns {{ from: string, to: string, tail: Point, head: Point, points: Point[], label?: string, labelAt?: Point, labelAttachment?: import('./routing.js').CaptionAttachment }[]}
  */
 export function connectorGeometry(placed, graph, dir) {
   /** @type {*[]} */
@@ -360,7 +362,7 @@ export function connectorGeometry(placed, graph, dir) {
 
 /**
  * Draw a clean (non-sketch) arrow for every drawable connector (see
- * `connectorGeometry`), with the edge's optional label anchored on its across-run.
+ * `connectorGeometry`), with each label at its planned annotation position.
  * Returns the markup and the bounds it occupies.
  * @param {Placed[]} placed
  * @param {FlowGraph} graph
@@ -394,9 +396,9 @@ function renderConnectors(placed, graph, dir) {
 }
 
 /**
- * Edge caption centered at `center` (its track inside the widened channel, so it
- * clears every frame): muted text over a paper knockout so the shaft doesn't strike
- * through the glyphs.
+ * Edge caption centered at its planned position, inside the widened channel.
+ * Inline and adjacent attachments share the same text/paper rendering; adjacent
+ * labels deliberately add no leader stroke. The planner owns clearance.
  * @param {Point} center @param {string} label
  * @returns {{ markup: string, bounds: Bounds }}
  */
