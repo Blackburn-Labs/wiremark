@@ -6,7 +6,7 @@ Wireframe #profile mobile
     CardHeader "Jane Doe" subheader="Product Designer" icon="MoreVert"
     Stack row spacing=2
       Badge "3" dot
-        Avatar "JD" rounded
+      Avatar "JD" rounded
       Stack column spacing=1
         Typography h5 "Jane Doe"
         Typography body2 "San Francisco, CA"

@@ -1839,13 +1839,14 @@
     {
       "name": "TableCell",
       "category": "Content",
-      "children": false,
-      "description": "One cell of a table row, rendered as a text leaf: keyless text is the cell label, defaulting to \"Cell\" when omitted. It carries flex:true so equal-count sibling cells split their TableRow's width evenly, which is what aligns columns across rows. The keyed `align` prop anchors the label left, center, or right within the cell. Despite being a Content element it draws only its own label -- arbitrary nested children are dropped at wireframe fidelity.",
+      "children": true,
+      "description": "A row container for text, buttons, icons, and inputs inside a table row. Equal-flex sibling cells split the row width evenly, aligning columns across rows with equal cell counts. Keyless label or filler is prepended as implicit no-wrap text; a bare cell defaults to \"Cell\" and a cell with explicit children has no placeholder. The keyed `align` prop aligns shorthand text or packs nested content left, center, or right. Inner padding and child spacing are 8px; universal `padding=` can override the inset.",
       "examples": [
         { "code": "Table\n  TableRow\n    TableCell \"Name\"\n    TableCell \"Role\"\n    TableCell \"Status\"", "description": "Three header cells in a row; equal flex splits the width into aligned columns." },
         { "code": "Table\n  TableHead\n    TableRow\n      TableCell \"Name\"\n      TableCell \"Amount\" align=right\n  TableBody\n    TableRow\n      TableCell \"Ada\"\n      TableCell \"$42.00\" align=right", "description": "Right-aligned numeric column kept consistent in the head and body rows." },
         { "code": "TableCell \"Centered\" align=center", "description": "A standalone cell with its label anchored at the box midpoint." },
         { "code": "TableCell", "description": "Bare cell with no label falls back to the default \"Cell\" text." },
+        { "code": "Table\n  TableRow\n    TableCell \"Ada\"\n    TableCell\n      TextField \"Email\" value=\"ada@example.com\"\n    TableCell align=right\n      Button \"Disable\" outlined", "description": "Nested input and action cells render their children without a placeholder label." },
         { "code": "Table\n  TableRow\n    TableCell ~2 filler=lorem\n    TableCell ~3 filler=lorem", "description": "Placeholder cells filled with lorem text via the bare ~amount and filler style." }
       ],
       "properties": [
@@ -1859,7 +1860,7 @@
           ],
           "default": "left",
           "keyless": false,
-          "description": "Anchors the label within the cell box: `left` (text-anchor start, at the left inset), `center` (middle of the box), or `right` (end, at the trailing inset). Keyed only (`align=...`) -- a bare alignment token throws `unexpected token`; an unset align is absent (the resolver injects no default) and the strategy treats it as `left`. An out-of-domain value throws."
+          "description": "Aligns shorthand text or packs a non-flexing group of nested children within the cell: `left`, `center`, or `right`. Keyed only (`align=...`); a bare alignment token throws. Flexing children consume free space before alignment, as in other row containers."
         }
       ]
     },

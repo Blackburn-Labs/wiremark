@@ -155,15 +155,20 @@ fields, and a primary button that links to a `#dashboard` frame.
     tabs in indentation, unquoted text, an unknown component or property, an
     invalid or quoted enum value, the same prop set twice (e.g. via both
     `gap=` and `spacing=`). *Soft warnings* still render: a missing
-    `background=`/`anchor=` target, an unknown icon. *Silently accepted* --
-    no error, no warning, content just missing -- so check these yourself: a
-    `to=` link to a nonexistent frame, and children indented under a leaf
-    component (anything without `[c]` in the list below drops its subtree).
+    `background=`/`anchor=` target, an unknown icon, or children indented under
+    a leaf component (anything without `[c]` in the list below drops its
+    subtree). *Silently accepted* -- no error, no warning -- so check this
+    yourself: a `to=` link to a nonexistent frame.
 
 16. **Out of scope -- do not reach for these.** No styling (`style=`, `sx=`,
     colors, themes -- hand-drawn is the only render model), no responsive
     breakpoints (one frame is one screen at one size), no x/y coordinates
     (nest and size instead), no deep links.
+
+A `TableCell` accepts nested text, buttons, icons, and inputs in a row.
+`TableCell "Name"` is shorthand text; an explicit `Typography "Name"` child
+also works. Use a nested `Stack column` for multiple lines, and `align=right`
+to pack non-flexing actions against the right inset.
 
 ## Common mistakes
 
@@ -176,7 +181,6 @@ fields, and a primary button that links to a `#dashboard` frame.
 | `Typography body "Hi"` | `Typography body1 "Hi"` (or `body2`) |
 | `Checkbox` / `Switch` | `Control checkbox` / `Control switch` (add `checked` as needed) |
 | `DialogTitle` / `IconButton` / `Container` / `Menu` / `ListItemText` | Only listed components exist: nest content directly under `Dialog`, use a bare `Icon`, `Box`/`Menubar`/a quoted `ListItem` label |
-| `TableCell` with `Typography "Name"` nested under it | `TableCell "Name"` -- TableCell is a leaf; its text is the keyless literal |
 | `to=#home.section` | `to=#home` -- links target frames only (a deep link is accepted silently and just produces a dead link) |
 | `Box * 240px` for a 240px-wide rail | `Box 240px *` -- width first, height second |
 | Indenting with tabs | Two spaces per level |
@@ -259,8 +263,7 @@ Wireframe #detail background=#shell anchor=#content
 To validate a wireframe, render it: save the block's contents as `x.wiremark`
 and run `npx @wiremark/cli x.wiremark -o x.svg` (Node 18+). Hard errors exit
 non-zero with a line number; warnings print to stderr while the SVG is still
-written. Remember rule 15: dead `to=` links and children under leaf components
-are silent -- inspect those by eye.
+written. Remember rule 15: dead `to=` links are silent -- inspect those by eye.
 
 ## Editing online and sharing
 
@@ -301,7 +304,7 @@ This list is generated from the renderer's own component registry, so it is
 exactly what renders today. Legend:
 
 - `Name [c]` -- accepts children (indent them under it). **Anything without
-  `[c]` is a leaf: children indented under it are silently dropped.**
+  `[c]` is a leaf: children indented under it are not drawn and produce a warning.**
 - `[w h]` -- takes bare sizing tokens, width then height (rule 6).
 - `[~]` -- accepts filler amount tokens `~N`/`~Nw`/`~Nl`/`_` (rule 8).
 - Each property is `name|alias:TYPE=default`, with `*` appended when the value
@@ -372,7 +375,7 @@ TableHead [c]
 TableBody [c]
 TableFooter [c]
 TableRow [c] -- selected:B*
-TableCell [~] -- label:T* (keyless only), align:(left|center|right)=left, filler:(squiggle|lorem|blocks)
+TableCell [c] [~] -- label:T* (keyless only), align:(left|center|right)=left, filler:(squiggle|lorem|blocks)
 Badge -- badgeContent:T*, variant:(standard|dot)=standard*
 
 INPUTS

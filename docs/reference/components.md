@@ -2236,13 +2236,13 @@ Table small
 
 ### TableCell
 
-One cell of a table row, rendered as a text leaf: keyless text is the cell label, defaulting to "Cell" when omitted. It carries flex:true so equal-count sibling cells split their TableRow's width evenly, which is what aligns columns across rows. The keyed `align` prop anchors the label left, center, or right within the cell. Despite being a Content element it draws only its own label -- arbitrary nested children are dropped at wireframe fidelity.
+A row container for text, buttons, icons, and inputs inside a table row. Equal-flex sibling cells split the row width evenly, aligning columns across rows with equal cell counts. Keyless label or filler is prepended as implicit no-wrap text; a bare cell defaults to "Cell" and a cell with explicit children has no placeholder. The keyed `align` prop aligns shorthand text or packs nested content left, center, or right. Inner padding and child spacing are 8px; universal `padding=` can override the inset.
 
-*Accepts children: no*
+*Accepts children: yes*
 
 | Name | Type | Values | Default | Keyless | Aliases | Description |
 | --- | --- | --- | --- | --- | --- | --- |
-| align | enum | left, center, right | left | no |  | Anchors the label within the cell box: `left` (text-anchor start, at the left inset), `center` (middle of the box), or `right` (end, at the trailing inset). Keyed only (`align=...`) -- a bare alignment token throws `unexpected token`; an unset align is absent (the resolver injects no default) and the strategy treats it as `left`. An out-of-domain value throws. |
+| align | enum | left, center, right | left | no |  | Aligns shorthand text or packs a non-flexing group of nested children within the cell: `left`, `center`, or `right`. Keyed only (`align=...`); a bare alignment token throws. Flexing children consume free space before alignment, as in other row containers. |
 
 **Examples**
 
@@ -2281,6 +2281,18 @@ TableCell
 ```
 
 *Bare cell with no label falls back to the default "Cell" text.*
+
+```wireframe
+Table
+  TableRow
+    TableCell "Ada"
+    TableCell
+      TextField "Email" value="ada@example.com"
+    TableCell align=right
+      Button "Disable" outlined
+```
+
+*Nested input and action cells render their children without a placeholder label.*
 
 ```wireframe
 Table

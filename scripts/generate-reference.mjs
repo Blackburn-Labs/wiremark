@@ -170,8 +170,8 @@ function renderExamples(examples, lines) {
 // (packages/core/src/elements), not from the JSON matrix. The matrix documents
 // the *intended* surface, which legitimately runs ahead of (and occasionally
 // deviates from) the implementation; an agent following it would write syntax
-// the resolver hard-rejects (`ListItem icon=`) or nest children that layout
-// silently drops (`TableCell` is a leaf). The agent guide must describe exactly
+// the resolver hard-rejects (`ListItem icon=`) or nest children in a leaf
+// that layout cannot draw. The agent guide must describe exactly
 // what renders today, so its source of truth is the code itself.
 //
 // The notation is explained by the legend that precedes the generated block in

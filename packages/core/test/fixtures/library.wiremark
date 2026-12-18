@@ -199,9 +199,9 @@ Wireframe #library w=1600 h=6800
         Icon "Settings" size=small
       Stack row spacing=3
         Badge "3"
-          Avatar "JD"
+        Avatar "JD"
         Badge dot
-          Icon "Mail"
+        Icon "Mail"
   Grid cols=2
     Stack column spacing=1
       Typography subtitle2 "Img (ratio=16:9 / bare)"
