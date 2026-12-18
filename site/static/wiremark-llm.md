@@ -162,6 +162,11 @@ fields, and a primary button that links to a `#dashboard` frame.
     breakpoints (one frame is one screen at one size), no x/y coordinates
     (nest and size instead), no deep links.
 
+A `TableCell` accepts nested text, buttons, icons, and inputs in a row.
+`TableCell "Name"` is shorthand text; an explicit `Typography "Name"` child
+also works. Use a nested `Stack column` for multiple lines, and `align=right`
+to pack non-flexing actions against the right inset.
+
 ## Common mistakes
 
 | Wrong | Right |
@@ -173,7 +178,6 @@ fields, and a primary button that links to a `#dashboard` frame.
 | `Typography body "Hi"` | `Typography body1 "Hi"` (or `body2`) |
 | `Checkbox` / `Switch` | `Control checkbox` / `Control switch` (add `checked` as needed) |
 | `DialogTitle` / `IconButton` / `Container` / `Menu` / `ListItemText` | Only listed components exist: nest content directly under `Dialog`, use a bare `Icon`, `Box`/`Menubar`/a quoted `ListItem` label |
-| `TableCell` with `Typography "Name"` nested under it | `TableCell "Name"` -- TableCell is a leaf; its text is the keyless literal |
 | `to=#home.section` | `to=#home` -- links target frames only (a deep link is accepted silently and just produces a dead link) |
 | `Box * 240px` for a 240px-wide rail | `Box 240px *` -- width first, height second |
 | Indenting with tabs | Two spaces per level |

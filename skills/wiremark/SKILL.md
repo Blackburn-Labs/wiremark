@@ -74,6 +74,12 @@ exist (no `DialogTitle`/`DialogContent`, `IconButton`, `Menu`, `Container`,
 `Paper`, `ListItemText` -- nest content directly, use a bare `Icon`, quote
 the `ListItem` label).
 
+A `TableCell` is a row container: nest `Typography`, `Button`, `Icon`, or
+`TextField` under it. `TableCell "Name"` remains shorthand text; an explicit
+`Typography "Name"` child also works. Use `Stack column` inside a cell for
+multiple lines. `align=left|center|right` packs non-flexing children within
+the cell; flexing children consume the available space first.
+
 ## Checking your work
 
 After writing or editing a wireframe, validate it: save the source as
