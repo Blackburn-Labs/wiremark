@@ -1,0 +1,30 @@
+Flow TD
+
+Wireframe #sign-in w=300 h=280 padding=2 gap=1.5
+  Typography h5 "Sign in"
+  Typography body2 "Enter your account details."
+  TextField "Email" fullWidth
+  TextField "Password" fullWidth
+  Button "Sign in" contained to=#member-home,#admin-home,#login-error
+
+Wireframe #member-home w=290 h=210 padding=2 gap=1.5
+  Typography h5 "Member home"
+  Typography body2 "Successful sign-in: member role"
+  Alert success "Welcome back, Alex."
+  Stack row gap=1
+    Button "Sign out" outlined to=#sign-in
+    Button "Switch account" to=#sign-in
+
+Wireframe #admin-home w=290 h=210 padding=2 gap=1.5
+  Typography h5 "Admin home"
+  Typography body2 "Successful sign-in: admin role"
+  Button "Manage users" contained
+  Stack row gap=1
+    Button "Sign out" outlined to=#sign-in
+    Button "Switch account" to=#sign-in
+
+Wireframe #login-error w=290 h=210 padding=2 gap=1.5
+  Typography h5 "Unable to sign in"
+  Typography body2 "Authentication failed"
+  Alert error "Check your credentials."
+  Button "Try again" outlined to=#sign-in

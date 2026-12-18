@@ -1,0 +1,29 @@
+Flow LR
+
+Wireframe #checkout w=300 h=280 padding=2 gap=1.5
+  Typography h5 "Checkout"
+  Typography body2 "Order total: $49.00"
+  TextField "Card number" placeholder="4242 4242 4242 4242" fullWidth
+  Stack row gap=1
+    TextField "Expiry" placeholder="MM / YY"
+    TextField "Security code" placeholder="CVC"
+  Button "Pay $49" contained to=#confirmed,#declined,#verification
+
+Wireframe #confirmed w=290 h=210 padding=2 gap=1.5
+  Typography h5 "Order confirmed"
+  Typography body2 "Payment approved"
+  Alert success "Your receipt is on its way."
+  Typography body2 "Order #1042 - $49.00 paid"
+
+Wireframe #declined w=290 h=210 padding=2 gap=1.5
+  Typography h5 "Payment declined"
+  Alert error "Payment was declined."
+  Stack column gap=1
+    Button "Try again" contained to=#checkout
+    Button "Change card" outlined to=#checkout
+
+Wireframe #verification w=290 h=210 padding=2 gap=1.5
+  Typography h5 "Verify payment"
+  Typography body2 "Additional bank verification"
+  TextField "One-time code" fullWidth
+  Button "Verify" contained to=#confirmed
